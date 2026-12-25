@@ -67,8 +67,8 @@ cote.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(e.targ
   else if(a==='copie'){const i=$('dd-lien'),ok=()=>{b.textContent='Lien copié';setTimeout(()=>{if(b.isConnected)b.textContent='Copier le lien'},1800)};const rep=()=>{i.select();try{document.execCommand('copy')&&ok()}catch(_){}};navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(i.value).then(ok,rep):rep()}
   else if(a==='lance')prepare();
   majSalon()});
-function cree_(m){errS='';role='h';et='salon';modeL=m;code=codeVoulu='';code=alea(5);cherche='';if(net.heberge)net.heberge(code);places=Array.from({length:m*2},vide);places[0]={n:nom||'Hôte',g:dieu,p:net.moi,k:jeton,vu:now()};moiI=0;diffuse()}
-function joint(id){errS='';role='g';et='salon';hote=id;hoteVu=now();voeu=-1;moiI=-1;plein=false;places=[];pret_='';lisHote();diffuse()}
+function cree_(m){horloge();errS='';role='h';et='salon';modeL=m;code=codeVoulu='';code=alea(5);cherche='';if(net.heberge)net.heberge(code);places=Array.from({length:m*2},vide);places[0]={n:nom||'Hôte',g:dieu,p:net.moi,k:jeton,vu:now()};moiI=0;diffuse()}
+function joint(id){horloge();errS='';role='g';et='salon';hote=id;hoteVu=now();voeu=-1;moiI=-1;plein=false;places=[];pret_='';lisHote();diffuse()}
 /* publie ce qui concerne le salon ; l'état du combat part à part, dans « s » (hébergeur) et « i » (invité) */
 function diffuse(){if(!net)return;if(role==='h')net.envoie({j:{v:V,r:'h',n:nom||'Hôte',c:code,m:modeL,e:et,k:mid,f:et==='salon'?0:regles(),p:places.map(q=>[q.n,q.g,q.p])}});
   else if(role==='g')net.envoie({j:{v:V,r:'g',h:hote,n:nom||'Invité',g:dieu,w:voeu,k:jeton,o:pret_}});else net.envoie({j:null,s:null,i:null})}
@@ -250,9 +250,9 @@ function reseau(){if(!net||!role){if(!cote.hidden&&net&&now()-tL>300){tL=now();c
   const t=now();if(role==='h'){if(t-tL>(et==='jeu'?0:120)){tL=t;lisInvites();majSalon()}if(et==='jeu'){const f=JSON.stringify(regles());if(f!==cleR){cleR=f;diffuse()}if(t-tS>=38&&ents.some(o=>o.net)){tS=t;envoieEtat()}}}
   else{lisHote();if(role!=='g')return;majSalon();if(et==='jeu'&&play&&der&&tampon.length){autres();envoieEntree(false)}}}
 let cleR='';
-const draw0=draw;draw=dt=>{try{reseau()}catch(e){console.warn('réseau',e)}draw0(dt)};
-/* l'hébergeur continue de calculer quand son onglet passe derrière */
-let ouvrier=null,tO=0;function horloge(){if(ouvrier)return;try{ouvrier=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),30)'],{type:'text/javascript'})));ouvrier.onmessage=()=>{const t=now(),d=Math.min(.12,(t-tO)/1000);tO=t;if(!document.hidden||role!=='h'||et==='salon')return;if(play&&et==='jeu'){apres(d);for(let i=Math.round(d*120);i--;)step(1/120)}try{reseau()}catch(e){}}}catch(e){}}
+const draw0=draw;draw=dt=>{tI=now();try{reseau()}catch(e){console.warn('réseau',e)}draw0(dt)};
+/* onglet derrière un autre : l'affichage s'arrête, mais le salon accueille toujours les amis et l'hébergeur calcule encore le combat */
+let ouvrier=null,tO=0,tI=0;function horloge(){if(ouvrier)return;try{ouvrier=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),30)'],{type:'text/javascript'})));ouvrier.onmessage=()=>{const t=now(),d=Math.min(.12,(t-tO)/1000);tO=t;if(!role||t-tI<200||role==='g'&&et==='jeu')return;if(role==='h'&&play&&et==='jeu'){apres(d);for(let i=Math.round(d*120);i--;)step(1/120)}try{reseau()}catch(e){}}}catch(e){}}
 if(codeVoulu){ouvreSalon();connecte()}
 addEventListener('hashchange',()=>{const c=(/^#partie-([a-z]{4,8})$/.exec(location.hash)||[])[1];if(c&&!role){codeVoulu=c;ouvreSalon();connecte()}});
 window.enLigne={get role(){return role},get et(){return et},get net(){return net},get retard(){return retard},get taille(){return taille},get places(){return places},get off(){return off},get der(){return der},get code(){return code},cree:cree_,joint,parties,prepare,set nom(v){nom=v},set dieu(v){dieu=v;ch.moi=v;if(role==='h')places[0].g=v;diffuse()}};
