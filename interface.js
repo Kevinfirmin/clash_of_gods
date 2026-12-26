@@ -10,7 +10,7 @@ const svg=(k,c='')=>`<svg viewBox="0 0 48 48" class="ic ${c}" aria-hidden="true"
 const el=(t,c,h='')=>{const e=document.createElement(t);if(c)e.className=c;e.innerHTML=h;return e},port=g=>window.PORT[g].p,carte=g=>window.PORT[g].c,icoP=g=>window.PORT[g].pa?`<img class="icp" src="${window.PORT[g].pa}" alt="" draggable="false">`:'',ico=(g,i)=>`<img class="icp" src="${window.PORT[g].s[i]}" alt="" draggable="false">`;
 /* ---------- textes flottants, annonces ---------- */
 const nums=[];
-function num(o,s,c){const e=el('div','num '+c,s);$('bars').append(e);nums.push({e,t:c==='gros'?1.1:.85,T:c==='gros'?1.1:.85,o,x:o.x,z:o.z,y:solY(o.x,o.z)+(o.K.h||1)+(c==='etat'?.9:.2)*(1),dx:rn(-26,26),c});if(nums.length>46){nums[0].e.remove();nums.shift()}}
+function num(o,s,c){if(c==='soin'&&o.vis===false)return;const e=el('div','num '+c,s);$('bars').append(e);nums.push({e,t:c==='gros'?1.1:.85,T:c==='gros'?1.1:.85,o,x:o.x,z:o.z,y:solY(o.x,o.z)+(o.K.h||1)+(c==='etat'?.9:.2)*(1),dx:rn(-26,26),c});if(nums.length>46){nums[0].e.remove();nums.shift()}}
 let annT=0;function annonce(a,b='',t=2,g){const e=$('ann');e.className=g===0?'gagne':g===1?'perdu':'';e.innerHTML=`<b>${a}</b>${b?`<span>${b}</span>`:''}`;e.hidden=false;e.style.animation='none';e.offsetWidth;e.style.animation='';annT=t}
 function annonceMort(s,o){const e=el('div','mort',`<img src="${s?port(s.g):port(o.g)}" alt="" style="border-color:${EQ[s?s.eq:o.eq]}"><i>${s?'✕':'Brasier'}</i><img src="${port(o.g)}" alt="" style="border-color:${EQ[o.eq]}">`);$('morts').append(e);setTimeout(()=>e.remove(),5200);if(mode===2&&vivants(o.eq).length)annonce(o===P?'Tu es tombé':o.eq?'Ennemi éliminé':'Allié tombé',o===P?'Ton allié continue le combat':'',1.6,o.eq?0:1)}
 /* ---------- barres au-dessus des têtes ---------- */

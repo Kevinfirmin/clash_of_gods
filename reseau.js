@@ -112,7 +112,7 @@ addEventListener('pagehide',()=>{lache();if(net&&role)net.envoie({j:null,s:null,
 /* l'invité prépare le même combat, vu de son camp : son équipe est toujours « 0 » chez lui */
 async function entre(){const k=mid;if(play)quitte();ouvreSalon();try{await charge()}catch(e){fermeTout();erreur('Chargement impossible, réessaie.');return}if(k!==mid||role!=='g')return;
   const c=camp(moiI);mode=modeL;ents.forEach(oteEnt);ents=places.map((q,i)=>cree(q.g==='?'?'colosse':q.g,camp(i)^c,i===moiI));P=ents[moiI];ents.forEach((o,i)=>{const n=ents.filter(e=>e.eq===o.eq);pret(o,n.indexOf(o),n.length);if(c){o.z=-o.z;o.face+=Math.PI}});ents.forEach(vueEnt);noms();
-  terrasses(c);manche=1;scoreM=[0,0];temps=0;tampon=[];der=null;evFait=0;file_=[];moi_={...etatMoi(P)};off=[0,0];hist=[];envois=[];sorts=[];phase='attente';phT=0;ferme=99;clavier=0;for(const i of idol)i.hp=3;for(const c of cols)c.off=false;build();scene();majCadres();prechauffe();tgt.set(P.x,HUB.y,P.z);annonce('En attente des autres','',6);pret_=String(k);diffuse();C.focus()}
+  terrasses(c);manche=1;scoreM=[0,0];temps=0;tampon=[];der=null;evFait=0;file_=[];moi_={...etatMoi(P)};off=[0,0];hist=[];envois=[];sorts=[];phase='attente';phT=0;ferme=99;clavier=0;for(const i of idol)i.hp=3;for(const c of cols)c.off=false;remetSoins();build();scene();majCadres();prechauffe();tgt.set(P.x,HUB.y,P.z);annonce('En attente des autres','',6);pret_=String(k);diffuse();C.focus()}
 const terrasses=c=>hubs.forEach((h,i)=>{const s=(i?-1:1)*(c?-1:1);h.g.position.z=s*HUB.z;h.g.rotation.y=s<0?Math.PI:0});
 /* tout arrêter et revenir au menu */
 function fermeTout(){const r=role;role='';et='salon';hote=null;mid=0;if(net)diffuse();if(net&&net.quitte)net.quitte();cherche='';if(play)quitte();terrasses(0);lache();if(r)vueS=''}
@@ -159,7 +159,7 @@ function envoieEtat(){const t=now(),v=[0,0];for(const c of[0,1])if(ents.some(o=>
   const S={n:++numS,t:Math.round(t-tb),k:mid,p:[PH.indexOf(phase),r2(phT),manche,scoreM[0],scoreM[1],r2(tMatch)],v,a:ents.map(o=>o.net?[o.net.s,Math.round(t-o.net.t)]:0),
     z:zones.map(z=>{const q=[z.nid||(z.nid=++idZ),z.k,ref(z.own),r2(z.x),r2(z.z),r2(z.r),r2(z.t),z.T];if(z.k==='cloche')q.push(z.n);else if(z.k==='double')q.push(r2(z.face));else if(z.k==='eau')q.push(z.lent?1:0);return q}),
     b:shots.map(s=>[s.nid||(s.nid=++idZ),s.k,ref(s.own),r2(s.a),r2(s.x),r2(s.z),r2(s.left),s.sp,r2(s.w),s.k==='onde'?r2(s.kf||0):s.k==='clou'?(s.long?1:0):(s.vif?1:0)]),
-    o:idol.reduce((m,q,i)=>m|(cols.some(c=>c.frag===i&&c.off)?1<<i:0),0),e:evs};
+    o:idol.reduce((m,q,i)=>m|(cols.some(c=>c.frag===i&&c.off)?1<<i:0),0),h:soins.map(s=>r2(s.t)),e:evs};
   if(phase==='bilan')S.x=ents.map(o=>['deg','soin','pris','kill'].map(k=>Math.round(o.st[k])));
   /* 4 Ko au plus par joueur : les effets les plus anciens partent d'abord */
   const T_=s=>{const u=JSON.stringify(s);let n=u.length;for(let i=0;i<u.length;i++)if(u.charCodeAt(i)>127)n+=2;return n};let n=T_(S);if(n>3400){S.e=evs.slice();while(S.e.length&&n>3400)n-=T_(S.e.shift())+1}taille=n;net.envoie({s:S})}
@@ -186,7 +186,7 @@ function recois(S){if(!S||!fini(S.n)||S.k!==mid||der&&S.n<=der.n)return;const t=
   /* horloge : le trajet le plus court donne le décalage, la gigue donne la marge */
   const d=t-S.t;if(d<dec)dec=d;else dec+=(d-dec)*.002;tardif=Math.max(d-dec,tardif*.985);retard+=(clamp(48+tardif,60,280)-retard)*.08;
   for(const e of L(S.e))if(Array.isArray(e)&&fini(e[0])&&e[0]>evFait){evFait=e[0];if(!clavier)continue;if(aMoi(e))joue(e);else file_.push(e)}clavier=1;
-  phases(S);tampon.push(S);if(tampon.length>40)tampon.shift();zonesTirs(S,true);monEtat(S,t)}
+  L(S.h).forEach((t,i)=>{if(soins[i])soins[i].t=N(t,0,0,120)});phases(S);tampon.push(S);if(tampon.length>40)tampon.shift();zonesTirs(S,true);monEtat(S,t)}
 /* déroulé de la manche */
 function phases(S){const[p,ph,m,a,b,tm]=S.p.map(x=>N(x)),n=PH[p]||'prep',c=camp(moiI),sc=c?[b,a]:[a,b],ch_=sc[0]!==scoreM[0]||sc[1]!==scoreM[1]||m!==manche;
   if(n==='prep'&&(phase!=='prep'||m!==manche)){for(const s of shots)oteTir(s);shots=[];for(const z of[...zones])finZone(z);manche=m;scoreM=sc;ferme=99;ferme_();tampon=[];annonce('Manche '+m,'Prépare-toi, la herse s’ouvre bientôt',2.6);majCadres()}

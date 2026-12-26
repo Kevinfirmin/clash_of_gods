@@ -216,6 +216,13 @@ const bouclier=(src,o,v,t)=>{o.sh=Math.max(o.sh,v*cfg.deg/100);o.shM=o.sh;o.shT=
 /* ---------- zones au sol ---------- */
 function zone(own,k,x,z,r,t,q={}){const o={own,k,x,z,r,t,T:t,n0:0,...q};zones.push(o);vueZone(o);return o}
 const finZone=z=>{const i=zones.indexOf(z);if(i>=0)zones.splice(i,1);oteZone(z)};
+/* ---------- soins à ramasser : t = secondes avant le retour, su = ce que chaque camp en sait ---------- */
+const SOIN={pv:10,delai:30,debut:20,r:.7},soins=[[14.2,0],[-14.2,-0]].map(([x,z])=>({x,z,t:SOIN.debut,su:[0,0]}));
+const remetSoins=()=>{for(const s of soins){s.t=SOIN.debut;s.su=[s.t,s.t]}};
+function ramasse(dt){for(const s of soins){s.t=Math.max(0,s.t-dt);if(s.t<=0){let q=null,m=1e9;for(const o of ents){const d=hyp(o.x-s.x,o.z-s.z);if(!o.dead&&o.dedans&&!o.saut&&o.hp<o.max-.5&&d<SOIN.r+Rad(o)&&d<m){m=d;q=o}}if(q){heal(null,q,SOIN.pv);s.t=SOIN.delai}}
+  for(const t of[0,1]){s.su[t]=Math.max(0,s.su[t]-dt);if(tick%6===0&&ents.some(o=>o.eq===t&&!o.dead&&o.dedans&&hyp(s.x-o.x,s.z-o.z)<cfg.view&&sight(o.x,o.z,s.x,s.z)))s.su[t]=s.t}}}
+/* le soin qu'un personnage contrôlé peut aller chercher sans se jeter sur l'adversaire */
+const soinPour=(o,e)=>{if(o.hp>o.max*(e?.6:.85)||o.hp>o.max-SOIN.pv*.8)return null;let b=null,m=e?13:24;for(const s of soins){const l=hyp(s.x-o.x,s.z-o.z);if(l<m&&s.su[o.eq]<l/cfg.speed&&hyp(s.x,s.z)<ferme-1&&(!e||hyp(s.x-e.x,s.z-e.z)>l*.8)){m=l;b=s}}return b};
 /* repousse un point hors des obstacles */
 function place2(x,z,r){for(let q=0;q<3;q++)for(const c of cols){if(c.off)continue;const[a,b]=near(c,x,z),e=hyp(a,b)||.001,m=r+c.r;if(e<m){x+=a/e*(m-e);z+=b/e*(m-e)}}const l=hyp(x,z),m=RA-r;if(l>m){x*=m/l;z*=m/l}return[x,z]}
 const vise=(o,ax,az,max)=>{const dx=ax-o.x,dz=az-o.z,d=hyp(dx,dz)||1,k=Math.min(1,max/d);return[o.x+dx*k,o.z+dz*k]};
@@ -345,6 +352,7 @@ function cerveau(o,dt){const N=NIV[cfg.niv]||NIV.normal,I=o.ia;for(const k of['w
   let want={couchant:4.5,colosse:3.6,reine:9,moissons:1.6,chemins:8,foyer:7.5}[o.K.id];const faible=o.hp<o.max*.3;if(faible)want+=3;if(o.K.id==='moissons'&&!faible&&o.cd[4]>4&&o.cd[2]>3)want=2.4;
   const am=amis(o).find(q=>q!==o);
   if(o.K.id==='foyer'){const f=zones.find(q=>q.k==='foyer'&&q.own===o);if(f&&o.hp<o.max*.75){if(e)o.face=ang(dx,dz);return hyp(f.x-o.x,f.z-o.z)<f.r*.6?[-dz/d*I.w*.5,dx/d*I.w*.5]:go(f.x,f.z)}if(am&&hyp(am.x-o.x,am.z-o.z)>8)return go(am.x,am.z)}
+  {const s=soinPour(o,e);if(s){const g=go(s.x,s.z);o.face=e?ang(dx,dz):ang(g[0],g[1]);return g}}
   if(faible&&I.hcd<=0&&o.K.id!=='foyer'){let q=null,m=14;for(const b of bushes){const l=hyp(b.x-o.x,b.z-o.z);if(l<m&&(!e||hyp(b.x-e.x,b.z-e.z)>5)){m=l;q=b}}I.hcd=9;if(q){I.cache=q;I.ct=3.5}}
   if(I.ct>0){I.ct-=dt;const q=I.cache;if(e)o.face=ang(dx,dz);return hyp(q.x-o.x,q.z-o.z)<.6?[0,0]:go(q.x,q.z)}
   for(const z of zones)if(((z.k==='eau'&&z.r>2)||z.k==='foyer'||z.k==='cloche')&&z.own.eq!==o.eq){const x=o.x-z.x,y=o.z-z.z,l=hyp(x,y);if(l<z.r+.4&&l>.1&&(z.k!=='cloche'||o.K.id!=='moissons')){if(e)o.face=ang(dx,dz);return[x/l*.8-dz/d*I.w*.5,y/l*.8+dx/d*I.w*.5]}}
@@ -363,7 +371,7 @@ const IA={
 let gel=0,tick=0,auto=false;
 function step(dt){temps+=dt;tick++;restore(dt);phT-=dt;
   if(phase==='prep'&&phT<=0){phase='combat';tMatch=0;ouvre()}
-  if(phase==='combat'){tMatch+=dt;ferme=tMatch<cfg.fin?99:Math.max(5.5,RA-(tMatch-cfg.fin)*.42);const v0=vivants(0).length,v1=vivants(1).length;if(!v0||!v1)finManche(v0?0:v1?1:-1)}
+  if(phase==='combat'){tMatch+=dt;ramasse(dt);ferme=tMatch<cfg.fin?99:Math.max(5.5,RA-(tMatch-cfg.fin)*.42);const v0=vivants(0).length,v1=vivants(1).length;if(!v0||!v1)finManche(v0?0:v1?1:-1)}
   if(tick%6===0)for(const o of ents)for(const t of[0,1])if(t!==o.eq)o.vu[t]=!o.dead&&(o.dedans?ents.some(a=>a.eq===t&&!a.dead&&a.dedans&&canSee(a,o)):false);
   for(const o of ents){for(const k of['stun','flash','rev','inv','lie','slow','gT2','trempe','pasT'])o[k]-=dt;o.gT+=dt;o.choc=Math.max(0,o.choc-dt*4.5);for(let i=0;i<5;i++)o.cd[i]=Math.max(0,o.cd[i]-dt);if(o.dead){o.morT+=dt;continue}
     if(o.sh>0){o.shT-=dt;if(o.shT<=0){const c=o.shSrc;if(c&&c.K.id==='foyer'){heal(c,o,o.sh*50/cfg.deg);c.pasT=.8;gerbe(o.x,1.6,o.z,16,0x6fa8ff,2.5,.8,.26,{r:.6})}o.sh=0}}
@@ -418,7 +426,7 @@ function restore(dt){let ch=false;for(const c of cols)if(c.off){const i=idol[c.f
 /* ---------- déroulé : manches et matchs ---------- */
 let idN=0;const cree=(g,eq,hum)=>({id:idN++,g,K:DIEUX[g],eq,hum,x:0,z:0,vx:0,vz:0,kx:0,kz:0,face:0,hp:100,max:100,cd:[0,0,0,0,0],vu:[false,false],st:{deg:0,soin:0,pris:0,kill:0,tirs:0,touches:0,coups:0},ia:{},charge:-1});
 function pret(o,i,n){const s=o.eq?-1:1;Object.assign(o,{x:(i-(n-1)/2)*2.6,z:s*(HUB.z+.6),vx:0,vz:0,kx:0,kz:0,face:s>0?Math.PI:0,max:pvDe(o.K),hp:pvDe(o.K),cd:[0,0,0,0,0],gcd:0,stun:0,flash:0,rev:0,inv:0,lie:0,slow:0,gT2:0,gT:9,choc:0,sh:0,shT:0,shSrc:null,trempe:0,pasT:0,route:0,piste:null,bleed:null,dead:0,tomb:0,morT:0,cast:null,dash:null,saut:null,charge:-1,suite:null,tire:null,dedans:false,flow:null,navT:0,geste:'',vu:[false,false]});o.ia={wt:0,bcd:.6,dod:0,hcd:6,w:1,er:0,perdu:9,x:0,z:0,e:null,ch:.3,ft:0,ct:0}}
-function nouvelleManche(){for(const s of shots)oteTir(s);shots=[];for(const z of[...zones])finZone(z);for(const i of idol)i.hp=3;build();for(const t of[0,1]){const L=ents.filter(o=>o.eq===t);L.forEach((o,i)=>pret(o,i,L.length))}phase='prep';phT=6;ferme=99;ferme_();annonce('Manche '+manche,'Prépare-toi, la herse s’ouvre bientôt',2.6)}
+function nouvelleManche(){for(const s of shots)oteTir(s);shots=[];for(const z of[...zones])finZone(z);for(const i of idol)i.hp=3;build();for(const t of[0,1]){const L=ents.filter(o=>o.eq===t);L.forEach((o,i)=>pret(o,i,L.length))}remetSoins();phase='prep';phT=6;ferme=99;ferme_();annonce('Manche '+manche,'Prépare-toi, la herse s’ouvre bientôt',2.6)}
 function lance(moi,allie,adv){ents.forEach(oteEnt);ents=[];P=cree(moi,0,true);ents.push(P);if(mode===2)ents.push(cree(allie,0));for(const g of adv.slice(0,mode))ents.push(cree(g,1));ents.forEach(vueEnt);manche=1;scoreM=[0,0];temps=0;nouvelleManche();majCadres()}
 function finManche(g){if(phase!=='combat')return;phase='fin';phT=3.4;if(g>=0)scoreM[g]++;annonce(g===0?'Manche gagnée':g===1?'Manche perdue':'Égalité',scoreM[0]+' – '+scoreM[1],2.8,g);tone(g===0?392:147,1.2,.12);setTimeout2(3.4,()=>{if(scoreM[0]>=3||scoreM[1]>=3){phase='bilan';bilan()}else{manche++;nouvelleManche()}});majCadres()}
 const aFaire=[];const setTimeout2=(t,f)=>aFaire.push({t,f});
@@ -500,7 +508,7 @@ let fxElan=(o,a)=>{if(!vuPar(0,o))return;poussiere(o.x,o.z,7,2.5);flash('eclat',
  fxBouclier=o=>{pilier(o.x,o.z,4,0x8fb8ff,1.4);flash('onde',o.x,o.z,1.7,o.K,.4,{c1:0xffffff,c2:0x8fb8ff});gerbe(o.x,1.2,o.z,12,0xa8c8ff,3,.5,.22,{g:0});tone(440,.25,.05)},
  fxBris=o=>{gerbe(o.x,1.2,o.z,20,0xa8c8ff,6,.5,.24);tone(880,.12,.05,'square')},
  fxPare=o=>{flash('onde',o.x,o.z,2,o.K,.3,{c1:0xffffff});gerbe(o.x,1.2,o.z,14,0xffe0a0,6,.4,.2);tone(300,.15,.08,'square')},
- fxSoin=o=>{for(let i=0;i<8;i++){const a=Math.random()*TAU;lum.add(o.x+Math.cos(a)*.7,rn(.2,1.2),o.z+Math.sin(a)*.7,0,rn(1.2,2.6),0,rn(.5,.9),.22,co(0x7dffa8),0,.5)}},
+ fxSoin=o=>{if(o.vis===false)return;for(let i=0;i<8;i++){const a=Math.random()*TAU;lum.add(o.x+Math.cos(a)*.7,rn(.2,1.2),o.z+Math.sin(a)*.7,0,rn(1.2,2.6),0,rn(.5,.9),.22,co(0x7dffa8),0,.5)}},
  fxMort=o=>{pilier(o.x,o.z,9,o.K.hx,2.2);flash('onde',o.x,o.z,4,o.K,.8);flash('impact',o.x,o.z,3,o.K,1.4);gerbe(o.x,1.2,o.z,60,o.K.hx,6,1.4,.34,{g:-1.2,h:4});poussiere(o.x,o.z,16,4);eclaire(o.x,o.z,9,o.K.hx,3,1);tone(65,1.4,.2,'triangle');tone(98,1,.1);shake=Math.max(shake,.3)},
  fxZenith=(x,z,K)=>{pilier(x,z,11,0xfff0a0,3.4);pilier(x,z,8,0xe8c020,5.2);flash('onde',x,z,2.8,K,.55,{c1:0xffffff,c2:0xe8d84a});flash('impact',x,z,2.7,K,1.1,{c1:0xffe680,c2:0xd09a10});flash('eclat',x,z,3.2,K,.4,{c1:0xffffff});rocs(x,z,11,2.1,.42,undefined,.9);gerbe(x,.3,z,40,0xf0dc50,8,.8,.28);poussiere(x,z,14,6);eclaire(x,z,8,0xffe060,3.2,.6);shake=Math.max(shake,.3);tone(74,.9,.2,'triangle');tone(592,.6,.05);souffle(.35,.2,700)},
  fxPierre=(x,z,r)=>{poussiere(x,z,12,4);flash('onde',x,z,r,DIEUX.chemins,.5,{c2:0xb7a98c})};
@@ -588,6 +596,20 @@ const hubs=[1,-1].map((s,i)=>{const g=new THREE.Group();g.position.set(0,0,s*HUB
   const lu=new THREE.Mesh(new THREE.PlaneGeometry(3.3,2.6),fxM('void main(){float n=fb(vec2(u.x*3.+s,u.y*2.-t*.8));float b=smoothstep(1.,.2,abs(u.x))*smoothstep(1.,-.9,u.y);gl_FragColor=vec4(c2*b*(.15+.7*n)*k,1.);}',{}));lu.material.uniforms.c2.value.copy(eq);lu.material.uniforms.k.value=1;lu.position.y=1.3;h.add(lu);h.position.set(0,HUB.y,-(HUB.z-HUB.porte));g.add(h);sc.add(g);return{g,h,lu,ouv:0,cib:0,s}});
 const ouvre=()=>{for(const h of hubs)h.cib=1;annonce('Combattez !','',1.3);tone(120,.9,.16,'sawtooth');souffle(.8,.2,500)},ferme_=()=>{for(const h of hubs){h.cib=0;h.ouv=0}};
 const fermeM=new THREE.Mesh(new THREE.PlaneGeometry(48,48).rotateX(-Math.PI/2),fxM(FS.ferme,{R:{value:99}},0));fermeM.position.y=.14;fermeM.visible=false;fermeM.renderOrder=2;sc.add(fermeM);
+/* ---------- vasques de soin : l'affichage se déduit seulement de t ; hors de vue, on garde le dernier état connu ---------- */
+const vasques=soins.map(s=>{const g=new THREE.Group(),mt=(c,e=0,k=0)=>new THREE.MeshStandardMaterial({color:c,roughness:.8,metalness:0,emissive:e,emissiveIntensity:k,flatShading:true}),
+    os=mt(0x57504a),br=mt(0x9a6a34),ea=mt(0x1c3a2a,0x49e08a),go=new THREE.MeshBasicMaterial({color:0x8dffb4});
+  const m=(G,M,y,p=g)=>{const o=new THREE.Mesh(G,M);o.position.y=y;o.castShadow=o.receiveShadow=true;o.gardeM=1;p.add(o);return o};
+  m(new THREE.CylinderGeometry(.62,.74,.16,8),os,.08);m(new THREE.CylinderGeometry(.5,.34,.2,8),os,.25);m(new THREE.TorusGeometry(.49,.055,6,16).rotateX(Math.PI/2),br,.36);m(new THREE.CircleGeometry(.46,16).rotateX(-Math.PI/2),ea,.35);
+  /* goutte à facettes, cernée de noir */
+  const h=new THREE.Group(),G=new THREE.OctahedronGeometry(.3,0).scale(.82,1.45,.82);m(G,go,0,h);const c=new THREE.Mesh(G,new THREE.MeshBasicMaterial({color:0x07140c,side:THREE.BackSide}));c.scale.setScalar(1.2);h.add(c);g.add(h);
+  const an=new THREE.Mesh(PL,fxM('uniform float pret;void main(){float d=length(u),a=fract(atan(u.x,-u.y)/6.2832+1.);if(d>1.)discard;float r=smoothstep(.8,.83,d)*(1.-smoothstep(.95,.98,d)),b=smoothstep(.74,.77,d)*(1.-smoothstep(.98,1.,d));float p=step(a,k);float al=max(b*.7,r);vec3 c=mix(vec3(.05,.06,.055),mix(c2*.62,c2*1.15,pret),p*r);gl_FragColor=vec4(c,al*(.75+.25*pret));}',{pret:{value:1}},0));
+  an.material.uniforms.c2.value.set(0x54e08c);an.scale.setScalar(1.25);an.position.y=.1;an.renderOrder=2;g.add(an);g.position.set(s.x,0,s.z);sc.add(g);
+  const e=document.createElement('div');e.className='num';e.hidden=true;e.style.cssText+='color:#D9F5E2;font-size:22px;pointer-events:none;position:fixed';$('bars').before(e);return{g,h,an,ea,e,t:0}});
+function majSoins(dt,t){soins.forEach((s,i)=>{const v=vasques[i],vu=phase==='menu'||phase==='prep'||phase==='attente'||inView(s.x,s.z)||P&&P.dead;v.t=vu?s.t:Math.max(0,v.t-dt);const p=v.t<=0;
+  v.h.visible=p;v.h.position.y=1.02+(calm.matches?0:Math.sin(t*2.2+i)*.08);v.h.rotation.y=t*1.4;v.ea.emissiveIntensity=p?.9:.05;const n=v.an.material.uniforms;n.k.value=1-v.t/SOIN.delai;n.pret.value=p?1:0;
+  if(p&&vu&&Math.random()<dt*7)lum.add(s.x+rn(-.3,.3),.5,s.z+rn(-.3,.3),0,rn(.6,1.4),0,rn(.6,1),.16,co(0x7dffa8),0,.3);
+  const[x,y]=scr(s.x,.5,s.z),w=play&&!p&&phase==='combat'&&x>-20&&y>-20&&x<innerWidth+20&&y<innerHeight+20;v.e.hidden=!w;if(w){const n=Math.ceil(v.t)+'';if(v.e.textContent!==n)v.e.textContent=n;v.e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`}})}
 /* ================= boucle d'affichage ================= */
 const V3=new THREE.Vector3(),ray=new THREE.Raycaster(),gnd=new THREE.Plane(new THREE.Vector3(0,1,0),0),tgt=new THREE.Vector3(0,0,8);let shake=0,sel=-1,file=null,shF=false,zoomM=0;
 const scr=(x,y,z)=>{V3.set(x,y,z).project(cam);return[(V3.x+1)/2*innerWidth,(1-V3.y)/2*innerHeight]};
@@ -620,7 +642,7 @@ function draw(dt){{const v=P&&!P.dead&&phase!=='menu'&&zones.some(q=>q.k==='ecli
     else if(s.k==='rayon'||s.k==='rappel'){s.m.rotation.z=s.k==='rayon'?t*16:Math.sin(t*30)*.3;if(Math.random()<.5)lum.add(s.x,y,s.z,rn(-.4,.4),rn(0,.8),rn(-.4,.4),.3,.16,co(0xf0dc50),2,1)}
     else if(s.k==='clou'&&Math.random()<.4)lum.add(s.x,y,s.z,0,0,0,.3,.14,co(0xeaf2ff),0,0)}
   for(let i=rubans.length;i--;){const r=rubans[i];r.t-=dt;if(r.o&&r.t>.25)r.r.maj(r.o.x,.35,r.o.z);r.r.m.material.uniforms.o.value=clamp(r.t/.25,0,1);if(r.o)r.r.m.visible=r.o.vis;if(r.t<=0){r.r.fin();rubans.splice(i,1)}}
-  majZones(dt,t);
+  majZones(dt,t);majSoins(dt,t);
   for(let i=bits.length;i--;){const b=bits[i];b.t-=dt;b.y-=14*dt;const p=b.m.position;p.x+=b.x*dt;p.z+=b.z*dt;p.y+=b.y*dt;if(p.y<.1){p.y=.1;b.y*=-.3;b.x*=.6;b.z*=.6}b.m.rotation.x+=dt*6;b.m.rotation.z+=dt*4;if(b.t<=0){sc.remove(b.m);bits.splice(i,1)}}
   for(let i=fx.length;i--;){const f=fx[i];f.t-=dt;const k_=clamp(1-f.t/f.T,0,1);if(f.maj)f.maj(k_);else f.m.material.uniforms.k.value=k_;if(f.t<=0){libere(f.m);fx.splice(i,1)}}
   lum.maj(dt,1);fum.maj(dt,.42);
@@ -648,7 +670,7 @@ let last=performance.now(),acc=0;
 function frame(t){const raw=(t-last)/1000,dt=Math.min(.12,raw);last=t;adapt(raw);if(play){apres(dt);if(gel>0){gel-=raw;acc+=dt*.12}else acc+=dt;while(acc>=1/120){step(1/120);acc-=1/120}}draw(dt);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 {const w=()=>aCharger>0&&performance.now()<25000?setTimeout(w,80):($('go').disabled=false,$('go').textContent='Combattre',ORDRE.reduce((p,g)=>p.then(()=>charge_(g)).catch(()=>{}),Promise.resolve()));w()}
-window.arene={get bushes(){return bushes},set auto(v){auto=v},vide(){for(const f of fx)libere(f.m);fx.length=0;for(const q of rubans)q.r.fin();rubans.length=0;for(const n of nums)n.e.remove();nums.length=0;for(const b of bits)sc.remove(b.m);bits.length=0;lueurs.length=0;$('morts').innerHTML=''},get ents(){return ents},get P(){return P},get zones(){return zones},get shots(){return shots},get phase(){return phase},set phase(v){phase=v},get phT(){return phT},set phT(v){phT=v},get score(){return scoreM},get tMatch(){return tMatch},set tMatch(v){tMatch=v},cfg,ch,step,draw,apres,essaie,combat,lance,charge_,donnees,DIEUX,hurt,keys,aim,setHold:v=>hold=v,sonne,part,set mode(v){mode=v},set play(v){play=v},cols,hubs,quitte,bilan,ren,zone,menuMaj,saigne,bouclier,cam,tgt,ptr,annonce};
+window.arene={soins,get bushes(){return bushes},set auto(v){auto=v},vide(){for(const f of fx)libere(f.m);fx.length=0;for(const q of rubans)q.r.fin();rubans.length=0;for(const n of nums)n.e.remove();nums.length=0;for(const b of bits)sc.remove(b.m);bits.length=0;lueurs.length=0;$('morts').innerHTML=''},get ents(){return ents},get P(){return P},get zones(){return zones},get shots(){return shots},get phase(){return phase},set phase(v){phase=v},get phT(){return phT},set phT(v){phT=v},get score(){return scoreM},get tMatch(){return tMatch},set tMatch(v){tMatch=v},cfg,ch,step,draw,apres,essaie,combat,lance,charge_,donnees,DIEUX,hurt,keys,aim,setHold:v=>hold=v,sonne,part,set mode(v){mode=v},set play(v){play=v},cols,hubs,quitte,bilan,ren,zone,menuMaj,saigne,bouclier,cam,tgt,ptr,annonce};
 </script>
 </body>
 </html>
