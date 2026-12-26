@@ -307,27 +307,47 @@ couchant:{pv:.81,st:[2,4,2],nom:'Dieu du soleil mort',court:'Le Couchant',role:'
   {n:'Éclipse',ic:'double',cd:15,d:'Une zone noire de 4 m te suit pendant 3 s. Au-delà de 3 m, personne ne te voit, et les ennemis dedans ne voient plus rien.',g:['eclipse','eclipse'],
    go(o){zone(o,'eclipse',o.x,o.z,4,3);poussiere(o.x,o.z,10,5)}},
   {n:'Zénith',ic:'sentence',cd:15,w:.7,mv:.4,d:'Après 0,7 s, le soleil mort s’abat : 15 dégâts sur 2,5 m, et trois rayons plantés autour.',g:['zenith','abat'],tele:{t:'cercle',r:2.5,p:8},
-   go(o,a,x,z){const[X,Z]=vise(o,x,z,8);fxZenith(X,Z,o.K);disque(o,X,Z,2.5,e=>hurt(o,e,15,{gros:1}));for(let i=0;i<3;i++){const b=a+i*TAU/3;plante(o,X+Math.sin(b)*2.2,Z+Math.cos(b)*2.2)}}}]}};
+   go(o,a,x,z){const[X,Z]=vise(o,x,z,8);fxZenith(X,Z,o.K);disque(o,X,Z,2.5,e=>hurt(o,e,15,{gros:1}));for(let i=0;i<3;i++){const b=a+i*TAU/3;plante(o,X+Math.sin(b)*2.2,Z+Math.cos(b)*2.2)}}}]},
+/* Dandy : compte ses balles, plonge, et tire la dernière au bon moment */
+dandy:{pv:.81,st:[2,5,2],nom:'Dandy',court:'Dandy',role:'Tireur',diff:2,col:'#A6D84A',h:3.2,hx:0xa6d84a,em:[.55,.95,.18],r:.74,idee:'Il compte ses balles : la sixième frappe toujours plus fort.',taille:1.12,
+ s:[{n:'Deux canons',ic:'clou',cd:.5,w:.1,mv:.75,d:'Tire une balle rapide, un canon après l’autre : 3 dégâts, à 12 m. Maintiens pour enchaîner.',g:['pointe','tireD'],
+   go(o,a){const q=sixieme(o);o.main=!o.main;o.geste=o.main?'tireD':'tireG';tir(o,'balle',a,{v:34,p:12,w:q?.26:.16,d:q?9:3,perce:q?1:0,long:q});fxCanon(o,a,q?1:0);o.st.coups++}},
+  {n:'Chevrotine',ic:'ronce',cd:7,w:.2,mv:.6,d:'Les deux canons crachent cinq plombs en éventail : 3 dégâts chacun, à 6 m. De près, tout touche et repousse.',g:['croise','decharge'],tele:{t:'cone',r:6},
+   go(o,a){for(let i=-2;i<3;i++)tir(o,'plomb',a+i*.16,{v:30,p:6,w:.17,d:3});fxCanon(o,a,2)}},
+  {n:'Plongeon',ic:'raccourci',cd:5,d:'Plonge de 5 m, même par-dessus les murets. Ta prochaine balle devient la sixième.',g:['plonge','plonge'],depl:1,
+   go(o,a){o.dash={x:Math.sin(a),z:Math.cos(a),t:5/21,v:21,over:1};o.balles=1;fxElan(o,a)}},
+  {n:'Temps mort',ic:'double',cd:14,d:'Pendant 2,5 s, Deux canons tire trois balles par seconde au lieu de deux, sans te ralentir. Ta sixième balle revient plus vite.',g:['suspend','suspend'],
+   go(o){zone(o,'temps',o.x,o.z,1.8,2.5);fxTemps(o)}},
+  {n:'Dernier mot',ic:'lance',cd:14,w:.75,mv:.35,d:'Après 0,75 s, une balle lourde traverse les ennemis : 16 dégâts, à 18 m. Elle ricoche une fois sur un mur, puis en fait 22.',g:['epaule','verdict'],tele:{t:'ricochet',l:18,w:.34},
+   go(o,a){tir(o,'verdict',a,{v:42,p:18,w:.34,d:16,perce:1,rebond:1});fxCanon(o,a,3)}}]}};
+/* barillet de Dandy : la balle tirée est-elle la sixième ? */
+const sixieme=o=>{const q=o.balles===1;o.balles=q?6:o.balles-1;return q};
+/* temps mort : tant que son cadran tourne, Dandy tire plus vite et sans ralentir */
+const presse=o=>o.K.id==='dandy'&&zones.some(z=>z.k==='temps'&&z.own===o);
+/* ricochet : angle après le mur, et tracé annoncé */
+const rebondit=(x,z,a,c)=>{let[nx,nz]=c?near(c,x,z):[-x,-z];const l=hyp(nx,nz)||1;nx/=l;nz/=l;const dx=Math.sin(a),dz=Math.cos(a),q=dx*nx+dz*nz;return q<0?ang(dx-2*q*nx,dz-2*q*nz):a};
+const trajet=(o,a,l)=>{let x=o.x+Math.sin(a)*Rad(o),z=o.z+Math.cos(a)*Rad(o),x0=x,z0=z,n=0,r=1;const L=[];for(let d=0;d<l;d+=.15){const X=x+Math.sin(a)*.15,Z=z+Math.cos(a)*.15,c=hitC(X,Z,.12);if(c||hyp(X,Z)>RA){L.push([x0,z0,a,n]);if(!r)return L;r=0;a=rebondit(X,Z,a,c);x0=x;z0=z;n=0;l=Math.max(l,d+8)}else{x=X;z=Z;n+=.15}}L.push([x0,z0,a,n]);return L};
 /* rayons plantés : 6 s, cinq au maximum, le plus ancien disparaît */
 const rayonsDe=o=>zones.filter(q=>q.k==='rayon'&&q.own===o),plante=(o,x,z,a=0)=>{const L=rayonsDe(o);if(L.length>4)finZone(L[0]);const[X,Z]=place2(x,z,.2);zone(o,'rayon',X,Z,.3,6)};
 /* éclipse : a est-il aveuglé, ou b caché dessous ? */
 const eclipse=(a,b)=>zones.some(q=>q.k==='eclipse'&&q.own.eq!==a.eq&&(q.own===b||hyp(q.x-a.x,q.z-a.z)<q.r));
 const pvDe=K=>Math.max(5,Math.round(cfg.pv*K.pv/5)*5);
-const ORDRE=['colosse','reine','moissons','chemins','foyer','couchant'];for(const k of ORDRE)DIEUX[k].id=k;
+const ORDRE=['colosse','reine','moissons','chemins','foyer','couchant','dandy'];for(const k of ORDRE)DIEUX[k].id=k;
 const PASSIFS={
 colosse:{n:'Basalte fissuré',d:'De face et de près, tu encaisses un quart de dégâts en moins. Dans le dos, tu en prends 20 % de plus.',etat:o=>({on:o.pasT>0})},
 reine:{n:'Eaux du jugement',d:'Un ennemi qui touche ton eau reste trempé 2,5 s. Ta Lance d’eau lui fait 2 dégâts de plus et le ralentit.',etat:o=>({on:ennemis(o).some(e=>e.vis&&e.trempe>0)})},
 moissons:{n:'Piste du sang',d:'Tu cours 17 % plus vite tant qu’un ennemi que tu fais saigner est à moins de 9 m.',etat:o=>({on:!!o.piste})},
 chemins:{n:'Longue route',d:'Après 16 m parcourus, ton prochain Clou traverse les ennemis et fait 3 dégâts de plus. Le Raccourci compte.',etat:o=>({k:o.route/16,on:o.route>=16})},
 foyer:{n:'Rien ne se perd',d:'Quand un de tes boucliers arrive à sa fin, la moitié de ce qu’il en reste devient du soin.',etat:o=>({on:o.pasT>0})},
-couchant:{n:'Dernière lueur',d:'Tu infliges 15 % de dégâts en plus aux ennemis sous 35 % de leur vie. Un trait soufre marque le seuil sur leur barre.',etat:o=>({on:ennemis(o).some(e=>e.vis&&!e.dead&&e.hp<e.max*.35)})}};
+couchant:{n:'Dernière lueur',d:'Tu infliges 15 % de dégâts en plus aux ennemis sous 35 % de leur vie. Un trait soufre marque le seuil sur leur barre.',etat:o=>({on:ennemis(o).some(e=>e.vis&&!e.dead&&e.hp<e.max*.35)})},
+dandy:{n:'Sixième balle',d:'Ta sixième balle traverse les ennemis et fait 9 dégâts au lieu de 3. Le barillet derrière ta tête montre celles qui restent.',etat:o=>({k:(6-o.balles)/5,on:o.balles===1})}};
 for(const k of ORDRE)DIEUX[k].passif=PASSIFS[k];
 const traits=o=>{const b=zones.filter(q=>q.k==='borne'&&q.own===o),r=b.map(q=>[o,q]);if(b.length>1)r.push([b[0],b[1]]);return r};
 function fauche(o,a,fort){fxFauche(o,a,o.suite?-1:1);for(const e of ennemis(o)){if(e.saut)continue;const dx=e.x-o.x,dz=e.z-o.z,d=hyp(dx,dz)||1;if(d<2.7+Rad(e)&&Math.abs(dA(ang(dx,dz),a))<1.05+.5*Rad(e)/d){hurt(o,e,6,{dx:dx/d,dz:dz/d,push:1.5});saigne(o,e,fort?2:1)}}for(const q of zones)if(q.hp&&q.own.eq!==o.eq&&hyp(q.x-o.x,q.z-o.z)<2.9)fele(q);for(const c of cols)if(c.frag!==undefined&&!c.off&&hyp(c.a[0]-o.x,c.a[1]-o.z)<2.4+c.r)chip(c)}
 /* ---------- lancer un sort ---------- */
 function essaie(o,i,ax,az){const s=o.K.s[i];if(phase!=='combat'||!o.dedans||!libre(o)||o.cast||o.dash||o.cd[i]>0||i!==2&&o.gcd>temps)return false;if(o.charge>=0&&i)o.charge=-1;if(s.peut){const m=s.peut(o);if(m){if(o===P&&temps-(o.msg||0)>1){o.msg=temps;num(o,m,'etat')}return false}}
   let a=ang(ax-o.x,az-o.z);if(s.depl&&(o===P||o.net)&&!s.vise){const[mx,mz]=o.net?o.net.mv:mv();if((mx||mz)&&o.K.id!=='moissons'&&o.K.id!=='chemins')a=ang(mx,mz)}
-  o.cd[i]=s.cd;if(s.w){o.cast={i,s,t:s.w,T:s.w,a,ax,az};o.geste=s.g[0];if(i===4)sonPrep(o)}else part(o,s,i,a,ax,az);return true}
+  o.cd[i]=s.cd*(i===0&&presse(o)?.6:1);if(s.w){o.cast={i,s,t:s.w,T:s.w,a,ax,az};o.geste=s.g[0];if(i===4)sonPrep(o)}else part(o,s,i,a,ax,az);return true}
 function part(o,s,i,a,ax,az,k){o.geste=s.g[1];o.gT=0;o.face=s.depl&&!o.K.glisse?o.face:a;o.rev=1;if(o.inv>0&&i!==3)o.inv=0;sonSort(o,i,k);s.go(o,a,ax,az,k);o.gcd=temps+.2;if(s.depl){if(o.dash){o.dash.v*=.9;o.dash.t/=.9}if(o.saut)o.saut.T/=.9}}
 /* ---------- adversaires et alliés contrôlés ---------- */
 const NIV={facile:{err:.20,rea:.5,esq:.25,cad:1.7,pause:.3},normal:{err:.10,rea:.26,esq:.55,cad:1.15,pause:.15},difficile:{err:.045,rea:.1,esq:.85,cad:.85,pause:0}};
@@ -349,7 +369,7 @@ function cerveau(o,dt){const N=NIV[cfg.niv]||NIV.normal,I=o.ia;for(const k of['w
   if(o.charge>=0){if(e)o.face=ang(e.x+e.vx*d/14.45*.8-o.x,e.z+e.vz*d/14.45*.8-o.z)+I.er;if(o.charge>=I.ch||!los){const k=o.charge/.7;o.charge=-1;if(los){o.cd[0]=o.K.s[0].cd;part(o,o.K.s[0],0,o.face,I.x,I.z,k)}}}
   if(I.ft>0){I.ft-=dt;if(e)o.face=ang(dx,dz);return[I.fx,I.fz]}
   /* placement */
-  let want={couchant:4.5,colosse:3.6,reine:9,moissons:1.6,chemins:8,foyer:7.5}[o.K.id];const faible=o.hp<o.max*.3;if(faible)want+=3;if(o.K.id==='moissons'&&!faible&&o.cd[4]>4&&o.cd[2]>3)want=2.4;
+  let want={dandy:7.5,couchant:4.5,colosse:3.6,reine:9,moissons:1.6,chemins:8,foyer:7.5}[o.K.id];const faible=o.hp<o.max*.3;if(faible)want+=3;if(o.K.id==='moissons'&&!faible&&o.cd[4]>4&&o.cd[2]>3)want=2.4;
   const am=amis(o).find(q=>q!==o);
   if(o.K.id==='foyer'){const f=zones.find(q=>q.k==='foyer'&&q.own===o);if(f&&o.hp<o.max*.75){if(e)o.face=ang(dx,dz);return hyp(f.x-o.x,f.z-o.z)<f.r*.6?[-dz/d*I.w*.5,dx/d*I.w*.5]:go(f.x,f.z)}if(am&&hyp(am.x-o.x,am.z-o.z)>8)return go(am.x,am.z)}
   {const s=soinPour(o,e);if(s){const g=go(s.x,s.z);o.face=e?ang(dx,dz):ang(g[0],g[1]);return g}}
@@ -361,6 +381,7 @@ function cerveau(o,dt){const N=NIV[cfg.niv]||NIV.normal,I=o.ia;for(const k of['w
   const[a,b]=I.but&&!e?go(I.but.x,I.but.z):go(I.x,I.z);if(a||b)o.face=ang(a,b);return[a,b]}
 /* choix des sorts : [numéro, visée x, visée z, visée fixe] */
 const IA={
+ dandy(o,e,d,los,x,z){const v=d/29,X=e.x+e.vx*v*.85,Z=e.z+e.vz*v*.85;if(o.cd[1]<=0&&los&&d<4.8)return[1,X,Z];if(o.cd[3]<=0&&los&&d<10.5)return[3,x,z];if(o.cd[2]<=0&&d<3)return[2,o.x*2-e.x,o.z*2-e.z];if(o.cd[4]<=0&&los&&d>3.5&&d<15&&(e.slow>0||e.stun>0||e.cast||Math.random()<.25))return[4,x,z];if(los&&d<11.8)return[0,X,Z]},
  couchant(o,e,d,los,x,z){const R=rayonsDe(o);let n=0;for(const q of R){const[u,v]=near({a:[q.x,q.z,o.x,o.z]},e.x,e.z);if(hyp(u,v)<Rad(e)+.4)n++}if(o.cd[1]<=0&&(n>2||n>1&&(e.hp<30||Math.random()<.15)))return[1,x,z];if(o.cd[4]<=0&&d<8)return[4,x,z];if(o.cd[2]<=0){const b=R.find(q=>hyp(q.x-o.x,q.z-o.z)<8&&hyp(q.x-e.x,q.z-e.z)<3&&hyp(q.x-o.x,q.z-o.z)>d);if(b&&o.cd[1]<1&&d<7&&o.hp>o.max*.35)return[2,b.x,b.z,1];if(d<3&&o.hp<o.max*.35)return[2,o.x*2-e.x,o.z*2-e.z,1]}if(o.cd[3]<=0&&d>4&&d<12)return[3,x,z];if(los&&d<6.4)return[0,x,z]},
  colosse(o,e,d,los,x,z){const c=zones.find(q=>q.k==='cloche'&&q.own===o),cd=c&&hyp(e.x-c.x,e.z-c.z)<c.r+.5;if(o.cd[4]<=0&&(d<4.6||cd&&d<14&&c.im<=0))return[4,x,z];if(o.cd[1]<=0&&los&&d>3&&d<10)return[1,x,z];if(o.cd[3]<=0&&d<8)return[3,o.x+(e.x-o.x)*.55,o.z+(e.z-o.z)*.55,1];if(o.cd[2]<=0&&los&&d>5&&d<9&&Math.random()<.4)return[2,x,z];if(los&&d<11)return[0,x,z]},
  reine(o,e,d,los,x,z){const n=dansEau(o,e.x,e.z,-.2);if(o.cd[4]<=0&&n&&(e.slow>0||e.stun>0||Math.random()<.4))return[4,x,z];if(o.cd[2]<=0&&d<3.6)return[2,o.x*2-e.x,o.z*2-e.z];if(o.cd[3]<=0&&d<12)return[3,x,z,1];if(o.cd[1]<=0&&los&&d<7)return[1,x,z];if(los&&d<15)return[0,x,z]},
@@ -385,7 +406,7 @@ function step(dt){temps+=dt;tick++;restore(dt);phT-=dt;
         if(file&&temps-file.t<.35&&ok){if(essaie(o,file.i,ax,az))file=null}}}
     else if(o.net)[mx,mz]=o.net.pas(o,dt);
     else{[mx,mz]=cerveau(o,dt);if(o.charge>=0)o.charge=Math.min(.7,o.charge+dt)}
-    if(o.cast){const c=o.cast;c.t-=dt;sp*=c.s.mv??.5;if(o===P&&!auto||o.net){const[ax,az]=o.net?[o.net.ax,o.net.az]:visee();c.ax=ax;c.az=az;c.a=o.face}if(c.t<=0){o.cast=null;part(o,c.s,c.i,c.a,c.ax,c.az)}}
+    if(o.cast){const c=o.cast;c.t-=dt;sp*=c.i===0&&presse(o)?1:c.s.mv??.5;if(o===P&&!auto||o.net){const[ax,az]=o.net?[o.net.ax,o.net.az]:visee();c.ax=ax;c.az=az;c.a=o.face}if(c.t<=0){o.cast=null;part(o,c.s,c.i,c.a,c.ax,c.az)}}
     if(o.charge>=0)sp*=.5;if(o.slow>0)sp*=.6;
     if(o.K.id==='moissons'){o.piste=ennemis(o).find(e=>e.bleed&&e.bleed.src===o&&hyp(e.x-o.x,e.z-o.z)<9)||null;if(o.piste)sp*=1.17}
     if(!o.dedans)sp*=.95;
@@ -399,13 +420,14 @@ function step(dt){temps+=dt;tick++;restore(dt);phT-=dt;
   for(const o of ents)if(!o.dead&&!o.saut){const x0=o.x,z0=o.z;o.x+=(o.vx+o.kx)*dt;o.z+=(o.vz+o.kz)*dt;const f=Math.exp(-dt*7);o.kx*=f;o.kz*=f;solve(o,o.dash&&o.dash.over);if(o.K.id==='chemins')marche(o,Math.min(hyp(o.vx,o.vz)*dt,hyp(o.x-x0,o.z-z0)))}
   for(let i=0;i<ents.length;i++)for(let j=i+1;j<ents.length;j++){const a=ents[i],b=ents[j];if(a.dead||b.dead||a.saut||b.saut||a.dash&&a.dash.ecl||b.dash&&b.dash.ecl)continue;const dx=b.x-a.x,dz=b.z-a.z,d=hyp(dx,dz)||.001,m=(Rad(a)+Rad(b))*(a.eq===b.eq?.8:1);if(d<m){const q=(m-d)/2;b.x+=dx/d*q;b.z+=dz/d*q;a.x-=dx/d*q;a.z-=dz/d*q;solve(a);solve(b)}}
   /* zones */
-  for(const z of[...zones]){z.t-=dt;if(z.im>0)z.im-=dt;if(z.k==='eclipse'){z.x=z.own.x;z.z=z.own.z;if(z.own.dead)z.t=0}if(z.t<=0){finZone(z);continue}
+  for(const z of[...zones]){z.t-=dt;if(z.im>0)z.im-=dt;if(z.k==='eclipse'||z.k==='temps'){z.x=z.own.x;z.z=z.own.z;if(z.own.dead)z.t=0}if(z.t<=0){finZone(z);continue}
     if(z.k==='eau')for(const e of ennemis(z.own))if(hyp(e.x-z.x,e.z-z.z)<z.r&&!e.saut)e.trempe=2.5;
     if(z.k==='eau'&&z.lent)for(const e of ennemis(z.own))if(hyp(e.x-z.x,e.z-z.z)<z.r&&!e.saut)slow(e,.25);
     if(z.k==='foyer'){z.n0+=dt;if(z.n0>.5){z.n0=0;for(const e of ents)if(!e.dead&&!e.saut&&hyp(e.x-z.x,e.z-z.z)<z.r+Rad(e)*.4)e.eq===z.own.eq?heal(z.own,e,1):hurt(z.own,e,0.6,{dot:1})}}}
   /* tirs */
   for(let i=shots.length;i--;){const s=shots[i],v=s.sp*dt;s.t+=dt;s.x+=Math.sin(s.a)*v;s.z+=Math.cos(s.a)*v;s.left-=v;let end=s.left<=0||hyp(s.x,s.z)>RA,mur=null;
     if(!end){mur=hitC(s.x,s.z,s.k==='vague'?-.3:.12);if(mur){end=true;if(s.k!=='chaine')chip(mur)}}
+    if(end&&s.rebond&&(mur||hyp(s.x,s.z)>RA)){s.rebond=0;const x=s.x,z=s.z;s.x-=Math.sin(s.a)*v;s.z-=Math.cos(s.a)*v;s.a=rebondit(x,z,s.a,mur);s.dmg+=6;s.left=Math.max(s.left,8);s.nid=undefined;fxRicochet(s.x,s.z);mur=null;end=false}
     if(!end)for(const z of zones){if(z.own.eq!==s.own.eq&&z.hp&&hyp(z.x-s.x,z.z-s.z)<s.w+(z.k==='cloche'?.8:.5)){fele(z);if(!s.perce)end=true;break}if(z.k==='cloche'&&z.own===s.own&&s.k==='onde'&&!s.echo&&hyp(z.x-s.x,z.z-s.z)<s.w+.8){s.echo=1;sonne(s.own,false);break}if(z.k==='foyer'&&z.own===s.own&&s.k==='tison'&&!s.vif&&hyp(z.x-s.x,z.z-s.z)<z.r){s.vif=1;s.dmg+=3;s.soin+=3}}
     if(!end)for(const o of ents){if(o.dead||o===s.own||o.saut||s.touche.has(o)||(o.eq===s.own.eq&&!s.soin))continue;const rx=o.x-s.x,rz=o.z-s.z,f=rx*Math.sin(s.a)+rz*Math.cos(s.a),c=rx*Math.cos(s.a)-rz*Math.sin(s.a);if(Math.abs(f)<Rad(o)+.1&&Math.abs(c)<Rad(o)+s.w){
         if(o.eq===s.own.eq){if(o.hp<o.max-.5){heal(s.own,o,s.soin);end=true;break}continue}
@@ -417,6 +439,8 @@ function step(dt){temps+=dt;tick++;restore(dt);phT-=dt;
         else if(s.k==='vague')hurt(s.own,o,s.dmg,{dx,dz,push:22,gros:1});
         else if(s.k==='clou'){const dos=Math.abs(dA(o.face,s.a))<1.1;hurt(s.own,o,(dos?13.5:9)+(s.long?3:0),{dx,dz,push:1,gros:dos})}
         else if(s.k==='ronce'){hurt(s.own,o,s.dmg);saigne(s.own,o,1);slow(o,1.5)}
+        else if(s.k==='balle')hurt(s.own,o,s.dmg,{dx,dz,push:s.long?4:.6,gros:s.long});
+        else if(s.k==='verdict')hurt(s.own,o,s.dmg,{dx,dz,push:9,gros:1});
         else hurt(s.own,o,s.dmg,{dx,dz,push:3,lance:s.k==='lance'});
         if(!s.perce){end=true;break}}}
     if(end){if(s.k==='rayon')plante(s.own,s.x,s.z);if(s.k==='lance')zone(s.own,'eau',s.x-Math.sin(s.a)*.4,s.z-Math.cos(s.a)*.4,1.7,4);fxFin(s,mur);oteTir(s);shots.splice(i,1)}}}
@@ -425,7 +449,7 @@ function chip(c,n=1){if(!c||c.frag===undefined||c.off)return;const i=idol[c.frag
 function restore(dt){let ch=false;for(const c of cols)if(c.off){const i=idol[c.frag];i.t-=dt;if(i.t<=0&&!ents.some(o=>hyp(o.x-c.a[0],o.z-c.a[1])<Rad(o)+c.r+.3)){i.hp=3;ch=true;fxPierre(c.a[0],c.a[1],2)}}if(ch)build()}
 /* ---------- déroulé : manches et matchs ---------- */
 let idN=0;const cree=(g,eq,hum)=>({id:idN++,g,K:DIEUX[g],eq,hum,x:0,z:0,vx:0,vz:0,kx:0,kz:0,face:0,hp:100,max:100,cd:[0,0,0,0,0],vu:[false,false],st:{deg:0,soin:0,pris:0,kill:0,tirs:0,touches:0,coups:0},ia:{},charge:-1});
-function pret(o,i,n){const s=o.eq?-1:1;Object.assign(o,{x:(i-(n-1)/2)*2.6,z:s*(HUB.z+.6),vx:0,vz:0,kx:0,kz:0,face:s>0?Math.PI:0,max:pvDe(o.K),hp:pvDe(o.K),cd:[0,0,0,0,0],gcd:0,stun:0,flash:0,rev:0,inv:0,lie:0,slow:0,gT2:0,gT:9,choc:0,sh:0,shT:0,shSrc:null,trempe:0,pasT:0,route:0,piste:null,bleed:null,dead:0,tomb:0,morT:0,cast:null,dash:null,saut:null,charge:-1,suite:null,tire:null,dedans:false,flow:null,navT:0,geste:'',vu:[false,false]});o.ia={wt:0,bcd:.6,dod:0,hcd:6,w:1,er:0,perdu:9,x:0,z:0,e:null,ch:.3,ft:0,ct:0}}
+function pret(o,i,n){const s=o.eq?-1:1;Object.assign(o,{x:(i-(n-1)/2)*2.6,z:s*(HUB.z+.6),vx:0,vz:0,kx:0,kz:0,face:s>0?Math.PI:0,max:pvDe(o.K),hp:pvDe(o.K),cd:[0,0,0,0,0],gcd:0,stun:0,flash:0,rev:0,inv:0,lie:0,slow:0,gT2:0,gT:9,choc:0,sh:0,shT:0,shSrc:null,trempe:0,pasT:0,route:0,balles:6,main:false,piste:null,bleed:null,dead:0,tomb:0,morT:0,cast:null,dash:null,saut:null,charge:-1,suite:null,tire:null,dedans:false,flow:null,navT:0,geste:'',vu:[false,false]});o.ia={wt:0,bcd:.6,dod:0,hcd:6,w:1,er:0,perdu:9,x:0,z:0,e:null,ch:.3,ft:0,ct:0}}
 function nouvelleManche(){for(const s of shots)oteTir(s);shots=[];for(const z of[...zones])finZone(z);for(const i of idol)i.hp=3;build();for(const t of[0,1]){const L=ents.filter(o=>o.eq===t);L.forEach((o,i)=>pret(o,i,L.length))}remetSoins();phase='prep';phT=6;ferme=99;ferme_();annonce('Manche '+manche,'Prépare-toi, la herse s’ouvre bientôt',2.6)}
 function lance(moi,allie,adv){ents.forEach(oteEnt);ents=[];P=cree(moi,0,true);ents.push(P);if(mode===2)ents.push(cree(allie,0));for(const g of adv.slice(0,mode))ents.push(cree(g,1));ents.forEach(vueEnt);manche=1;scoreM=[0,0];temps=0;nouvelleManche();majCadres()}
 function finManche(g){if(phase!=='combat')return;phase='fin';phT=3.4;if(g>=0)scoreM[g]++;annonce(g===0?'Manche gagnée':g===1?'Manche perdue':'Égalité',scoreM[0]+' – '+scoreM[1],2.8,g);tone(g===0?392:147,1.2,.12);setTimeout2(3.4,()=>{if(scoreM[0]>=3||scoreM[1]>=3){phase='bilan';bilan()}else{manche++;nouvelleManche()}});majCadres()}
@@ -440,6 +464,7 @@ const T0={value:0},C3=h=>new THREE.Color(h),PL=new THREE.PlaneGeometry(2,2);PL.r
 const fxM=(fs,un,add_=1)=>new THREE.ShaderMaterial({uniforms:{t:T0,k:{value:0},c1:{value:C3(0xffffff)},c2:{value:C3(0xffffff)},s:{value:Math.random()*50},...un},vertexShader:VS,fragmentShader:'precision highp float;varying vec2 u;varying vec3 w;uniform float t,k,s;uniform vec3 c1,c2;'+BRU+fs,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:add_?THREE.AdditiveBlending:THREE.NormalBlending});
 const FS={
  eclipse:'uniform vec3 eq;void main(){float d=length(u),a=atan(u.y,u.x);if(d>1.)discard;float v=smoothstep(0.,.07,k)*smoothstep(0.,.10,1.-k);float n=fb(vec2(a*4.+s,d*4.-t*.7)),n2=fb(w.xz*1.4+vec2(t*.25,-t*.2));float b=smoothstep(.945,.965,d)*(1.-smoothstep(.985,1.,d));float co_=smoothstep(.62,.96,d+.16*(n-.5))*(1.-smoothstep(.95,.97,d));float ra=pow(max(0.,sin(a*18.+n*5.)),6.)*smoothstep(.7,.95,d)*.5;vec3 c=vec3(.012,.010,.016)+c2*(co_*.22+ra*.25)*n+c2*b*1.25+eq*b*.35;float al=mix(.80+.12*n2,1.,b);gl_FragColor=vec4(c,al*v);}',
+ temps:'uniform vec3 eq;void main(){float d=length(u),a=fract(atan(u.x,-u.y)/6.2832+1.);if(d>1.)discard;float v=smoothstep(0.,.08,k)*smoothstep(0.,.08,1.-k);float b=smoothstep(.945,.955,d)*(1.-smoothstep(.985,1.,d));float g=abs(fract(a*12.+.5)-.5)/12.*6.2832*d;float ti=(1.-smoothstep(.012,.020,g))*smoothstep(.80,.82,d)*(1.-smoothstep(.92,.94,d));float h=abs(fract(a-k+.5)-.5)*6.2832*d;float ai=(1.-smoothstep(.010,.020,h))*smoothstep(.22,.26,d)*(1.-smoothstep(.76,.78,d));float re=step(k,a)*smoothstep(.70,.94,d);float o_=.5+.5*sin(d*38.+t*1.6);vec3 c=vec3(.03,.045,.03)+c2*(b*1.15+ti*.9+ai*.8+re*.16+o_*.03)+eq*b*.35;gl_FragColor=vec4(c,(.30+.12*re+.6*max(b,max(ti,ai)))*v);}',
  onde:'void main(){float d=length(u);if(d>1.)discard;float a=atan(u.y,u.x),n=fb(vec2(a*5.+s,d*5.-k*4.)),f=.12+.88*k,b=smoothstep(f-.34*(1.-k*.45),f,d)*(1.-smoothstep(f,f+.035,d));float l=pow(b,5.);float r=smoothstep(.55,.9,fb(vec2(a*9.+s,2.)))*smoothstep(0.,f,d)*(1.-smoothstep(f-.05,f,d));vec3 c=c2*b*(.25+1.3*n)+c1*l*1.6+c2*r*.5*(1.-k);gl_FragColor=vec4(c*pow(1.-k,1.3)*1.7,1.);}',
  eclat:'void main(){float d=length(u);if(d>1.)discard;float a=atan(u.y,u.x),n=fb(vec2(a*7.+s,s)),r=smoothstep(.45+n*.5,.0,d*(1.2-n*.5));gl_FragColor=vec4((c1*pow(r,4.)*2.+c2*r)*(1.-k)*(1.-k),1.);}',
  impact:'void main(){float d=length(u);if(d>1.)discard;float a=atan(u.y,u.x);float cr=1.-smoothstep(0.,.055*(1.2-d),abs(fract(a*1.75+fb(vec2(d*4.,s))*1.1+s)-.5));cr*=step(d,.35+.6*fb(vec2(floor(a*1.75+s)*3.,s)));float g=smoothstep(1.,0.,d);gl_FragColor=vec4((c1*cr*1.4+c2*g*g*.35)*pow(1.-k,1.6),1.);}',
@@ -511,8 +536,12 @@ let fxElan=(o,a)=>{if(!vuPar(0,o))return;poussiere(o.x,o.z,7,2.5);flash('eclat',
  fxSoin=o=>{if(o.vis===false)return;for(let i=0;i<8;i++){const a=Math.random()*TAU;lum.add(o.x+Math.cos(a)*.7,rn(.2,1.2),o.z+Math.sin(a)*.7,0,rn(1.2,2.6),0,rn(.5,.9),.22,co(0x7dffa8),0,.5)}},
  fxMort=o=>{pilier(o.x,o.z,9,o.K.hx,2.2);flash('onde',o.x,o.z,4,o.K,.8);flash('impact',o.x,o.z,3,o.K,1.4);gerbe(o.x,1.2,o.z,60,o.K.hx,6,1.4,.34,{g:-1.2,h:4});poussiere(o.x,o.z,16,4);eclaire(o.x,o.z,9,o.K.hx,3,1);tone(65,1.4,.2,'triangle');tone(98,1,.1);shake=Math.max(shake,.3)},
  fxZenith=(x,z,K)=>{pilier(x,z,11,0xfff0a0,3.4);pilier(x,z,8,0xe8c020,5.2);flash('onde',x,z,2.8,K,.55,{c1:0xffffff,c2:0xe8d84a});flash('impact',x,z,2.7,K,1.1,{c1:0xffe680,c2:0xd09a10});flash('eclat',x,z,3.2,K,.4,{c1:0xffffff});rocs(x,z,11,2.1,.42,undefined,.9);gerbe(x,.3,z,40,0xf0dc50,8,.8,.28);poussiere(x,z,14,6);eclaire(x,z,8,0xffe060,3.2,.6);shake=Math.max(shake,.3);tone(74,.9,.2,'triangle');tone(592,.6,.05);souffle(.35,.2,700)},
+ /* départ de feu : k = 0 balle, 1 sixième balle, 2 chevrotine, 3 Dernier mot */
+ fxCanon=(o,a,k)=>{const L=k>1?[-1,1]:[o.geste==='tireG'?-1:1],gr=[.8,1.3,1.5,2.2][k];for(const c of L){const x=o.x+Math.sin(a)*1.25+Math.cos(a)*c*-.30,z=o.z+Math.cos(a)*1.25-Math.sin(a)*c*-.30;flash('eclat',x,z,gr,o.K,.16,{y:1.35,c1:0xffffff,c2:k===1||k===3?0xc9f25a:0xffb040});gerbe(x,1.35,z,k?12:5,k===1||k===3?0xc9f25a:0xffb450,k>1?9:6,.22,.18,{a,o:k===2?.5:.25});gerbe(x,1.4,z,k>1?5:2,0x8f8a80,.8,.6,k>1?1.1:.7,{fum:1,g:-.5,q:1,r:.1});if(k<2)lum.add(o.x-Math.cos(a)*c*.35,1.4,o.z+Math.sin(a)*c*.35,-Math.cos(a)*c*2.4,3.2,Math.sin(a)*c*2.4,.5,.14,co(0xf0c04a),12,.4)}eclaire(o.x+Math.sin(a)*1.4,o.z+Math.cos(a)*1.4,2.5+gr,0xffb450,.8+gr*.5,.12);if(o===P)shake=Math.max(shake,[.05,.12,.18,.26][k])},
+ fxRicochet=(x,z)=>{flash('eclat',x,z,1.8,DIEUX.dandy,.3,{c1:0xffffff});gerbe(x,1.05,z,22,0xe9ffb0,8,.4,.2);eclaire(x,z,4,0xc9f25a,2.2,.3);poussiere(x,z,5,2.5);tone(1760,.35,.06,'triangle');tone(2350,.18,.03)},
+ fxTemps=o=>{flash('onde',o.x,o.z,2.2,o.K,.55,{c1:0xefffb4});eclaire(o.x,o.z,6,o.K.hx,1.6,.5);tone(196,.9,.09,'triangle');tone(98,1.4,.1);souffle(.7,.08,300)},
  fxPierre=(x,z,r)=>{poussiere(x,z,12,4);flash('onde',x,z,r,DIEUX.chemins,.5,{c2:0xb7a98c})};
-function fxFin(s,mur){const h=s.own.K.hx,x=s.x,z=s.z;gerbe(x,.8,z,s.k==='clou'||s.nb||s.k==='rayon'?8:22,s.k==='lance'||s.k==='vague'?0x9ff4e0:h,s.k==='clou'||s.k==='rayon'||s.k==='rappel'?4:6,.5,.24);flash(s.k==='onde'?'impact':'eclat',x,z,s.k==='clou'||s.k==='rayon'||s.k==='rappel'?.9:1.5+s.w*.5,s.own.K,.35);eclaire(x,z,3.5,h,1.5,.3);if(mur){poussiere(x,z,5,2.5)}if(s.k==='lance'||s.k==='vague')souffle(.2,.08,1600)}
+function fxFin(s,mur){const h=s.own.K.hx,x=s.x,z=s.z;if(s.k==='balle'||s.k==='plomb'){gerbe(x,1.,z,s.long?12:5,s.long?0xc9f25a:0xffc870,4,.3,.16);flash('eclat',x,z,s.long?1.2:.6,s.own.K,.2);if(mur)poussiere(x,z,2,1.5);return}gerbe(x,.8,z,s.k==='clou'||s.nb||s.k==='rayon'?8:22,s.k==='lance'||s.k==='vague'?0x9ff4e0:h,s.k==='clou'||s.k==='rayon'||s.k==='rappel'?4:6,.5,.24);flash(s.k==='onde'?'impact':'eclat',x,z,s.k==='clou'||s.k==='rayon'||s.k==='rappel'?.9:1.5+s.w*.5,s.own.K,.35);eclaire(x,z,3.5,h,1.5,.3);if(mur){poussiere(x,z,5,2.5)}if(s.k==='lance'||s.k==='vague')souffle(.2,.08,1600)}
 /* prépare tous les effets d'avance : pas de saccade au premier lancer */
 let chaud=null;function prechauffe(){if(chaud)return;const g=chaud=new THREE.Group(),e={value:C3(0)};g.visible=false;for(const k in FS)if(k!=='bulle')for(const a of k==='eau'||k==='vaguem'||k==='ferme'?[0]:[1])g.add(new THREE.Mesh(PL,fxM(FS[k],{eq:e,dir:{value:1},big:{value:0},va:{value:0},ty:{value:0},q:{value:0},la:{value:1},moi:{value:0},R:{value:99}},a)));g.add(new THREE.Mesh(rocG[0],rocM),new THREE.Mesh(flamG,flamM()),new THREE.Mesh(pic,verreM(0xffffff)),new THREE.Mesh(borneG,borneM),new THREE.Mesh(echoG,echoM));const r=new Ruban(0xffffff,.1,4);sc.remove(r.m);g.add(r.m);sc.add(g);const o=ren.getRenderTarget();ren.setRenderTarget(RT);ren.compile(sc,cam);ren.setRenderTarget(o)}
 /* ---------- habillage des tirs ---------- */
@@ -525,6 +554,7 @@ function vueTir(s){const g=s.m=new THREE.Group(),h=s.own.K.hx;g.rotation.y=s.a;
   else if(s.k==='vague'){const m=new THREE.Mesh(vagueG,fxM(FS.vaguem,{},0));m.material.uniforms.c2.value.set(0x35e0be);m.scale.set(1.15,1.1,1.15);g.add(m);s.ru=new Ruban(0x1f9f86,1.3,14)}
   else if(s.k==='clou'){const m=new THREE.Mesh(pic,verreM(0xf4f0e2));const L=s.long?1.8:1;m.scale.set(.07*L,.07*L,.75*L);g.add(m);s.ru=new Ruban(s.long?0xffffff:0xdfe8ff,s.long?.42:.17,s.long?30:14)}
   else if(s.k==='rayon'||s.k==='rappel'){const m=lame3(1.05);if(s.k==='rappel')m.rotation.y=0;g.add(m);s.ru=new Ruban(0xe8d030,s.k==='rappel'?.30:.24,s.k==='rappel'?20:14)}
+  else if(s.k==='balle'||s.k==='plomb'||s.k==='verdict'){const L=s.k==='verdict'?2.1:s.long?1.5:s.k==='plomb'?.7:1,v=s.long||s.k==='verdict',m=new THREE.Mesh(pic,verreM(v?0xd8ff7a:0xffe2a0));m.scale.set(.085*L,.085*L,.42*L);g.add(m);const n=new THREE.Mesh(pic,new THREE.MeshBasicMaterial({color:0xffffff}));n.scale.set(.045*L,.045*L,.30*L);n.position.set(0,.05*L,.06);g.add(n);s.ru=new Ruban(v?0xa6e030:0xd8a040,(s.k==='verdict'?.42:s.long?.34:.15),s.k==='verdict'?26:s.long?16:8)}
   else if(s.k==='tison'){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.24,1),verreM(0x5a96ff));g.add(m);s.ru=new Ruban(0x3f7cff,.34,14)}
   else{const R=s.k==='ronce',m=new THREE.Mesh(R?new THREE.ConeGeometry(.2,.8,6):new THREE.TorusGeometry(.3,.09,8,14,4.4),new THREE.MeshStandardMaterial({color:R?0x8e1f16:0x9a8d7c,roughness:.5,emissive:R?0xff2010:0xff6a1a,emissiveIntensity:.9}));m.rotation.x=Math.PI/2;g.add(m);s.ru=new Ruban(h,.22,12)}
   sc.add(g)}
@@ -549,17 +579,19 @@ function vueZone(z){const g=z.m=new THREE.Group(),K=z.own.K,eq=C3(EQH[z.own.eq])
   else if(z.k==='borne'){z.s=sol(FS.sceau,{va:{value:.6}},1,1.15);const e=new THREE.Mesh(borneG,borneM);e.castShadow=true;e.gardeM=1;g.add(e);z.e=e;const l=new THREE.Mesh(pic,new THREE.MeshBasicMaterial({color:0xeaf2ff}));l.scale.set(.13,.26,.13);l.position.y=2.25;g.add(l);z.l=l;const a=new THREE.Mesh(new THREE.TorusGeometry(.3,.028,6,28,5.2),new THREE.MeshBasicMaterial({color:EQH[z.own.eq]}));a.position.y=2.25;g.add(a);z.a=a}
   else if(z.k==='rayon'){z.s=sol(FS.sceau,{va:{value:.25}},1,.62);const e=lame3(1.5);e.rotation.set(Math.PI*.70,z.x*3+z.z*5,0,'YXZ');e.position.y=.95;g.add(e);z.e=e;const b=new THREE.Mesh(new THREE.TorusGeometry(.42,.035,6,28),new THREE.MeshBasicMaterial({color:EQH[z.own.eq]}));b.rotation.x=Math.PI/2;b.position.y=.1;g.add(b)}
   else if(z.k==='eclipse'){z.s=sol(FS.eclipse,{},0)}
+  else if(z.k==='temps'){z.s=sol(FS.temps,{},0)}
   else if(z.k==='ble'){z.s=sol(FS.sceau,{va:{value:.1}},1);z.L=['ble0','ble1'].map((n,j)=>{const o=new THREE.InstancedMesh(GEO[n],MT.ble0,22),M=new THREE.Object3D();for(let i=0;i<22;i++){const a=(i*2+j)*2.4,d=Math.sqrt((i+.5)/22)*z.r*.9;M.position.set(Math.cos(a)*d,0,Math.sin(a)*d);M.rotation.y=i*1.7;M.scale.setScalar(rn(.75,1.05));M.updateMatrix();o.setMatrixAt(i,M.matrix)}o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.gardeM=1;g.add(o);return o})}
   else if(z.k==='double'){z.M=modele(z.own.g);z.M.M.scale.setScalar(z.own.K.taille);g.add(z.M.M);g.rotation.y=z.face;z.M.M.gardeM=1;z.a_=vueAnneau(z.own);g.add(z.a_);z.faux={...z.own,cast:null,dash:null,saut:null,charge:-1,vx:0,vz:0,kx:0,kz:0,dead:0,stun:0,gT:9,choc:0,flash:0,hp:z.own.hp,face:z.face,geste:''}}
   sc.add(g)}
 function oteZone(z){if(z.k==='double'){fxDisparait(z.own.dead?{...z.own,x:z.x,z:z.z}:Object.assign(Object.create(z.own),{x:z.x,z:z.z}));z.M.libere()}libere(z.m)}
-function majZones(dt,t){for(const z of zones){const k=1-z.t/z.T;if(z.s)z.s.material.uniforms.k.value=k;z.m.visible=z.k==='eau'||z.k==='eclipse'||z.k==='foyer'||z.own.eq===0||inView(z.x,z.z)||P.dead;
+function majZones(dt,t){for(const z of zones){const k=1-z.t/z.T;if(z.s)z.s.material.uniforms.k.value=k;z.m.visible=z.k==='eau'||z.k==='eclipse'||z.k==='temps'||z.k==='foyer'||z.own.eq===0||inView(z.x,z.z)||P.dead;
     if(z.k==='foyer'){const v=Math.min(1,k*14,(1-k)*9);z.f.forEach(m=>m.material.uniforms.v.value=v);if(Math.random()<dt*26){const a=Math.random()*TAU,d=Math.sqrt(Math.random())*z.r;lum.add(z.x+Math.cos(a)*d,.2,z.z+Math.sin(a)*d,rn(-.3,.3),rn(1.2,3),rn(-.3,.3),rn(.6,1.3),rn(.12,.28),co(0x6fa8ff),-.4,.4)}}
     else if(z.k==='eau'&&z.r>2&&Math.random()<dt*12){const a=Math.random()*TAU,d=Math.sqrt(Math.random())*z.r;lum.add(z.x+Math.cos(a)*d,.12,z.z+Math.sin(a)*d,0,rn(.8,2.2),0,rn(.3,.7),.16,co(0x9ff4e0),3,.3)}
     else if(z.k==='cloche'){z.va=Math.max(0,(z.va||0)-dt*1.3);const v=calm.matches?0:z.va;z.e.position.y=1.05+(calm.matches?0:Math.sin(t*1.8)*.06);z.e.rotation.set(Math.sin(t*16)*.32*v,0,Math.cos(t*13)*.22*v);z.s.material.uniforms.va.value=z.va;echoM.emissiveIntensity=.9+2.2*z.va;z.pt.forEach((o,i)=>o.visible=i<z.n)}
     else if(z.k==='borne'){z.va=Math.max(0,(z.va||0)-dt);const e=Math.min(1,k*z.T*5);z.e.position.y=-1.9*(1-e);z.l.position.y=z.a.position.y=(2.25+Math.sin(t*2+z.x)*.08)*e;z.a.rotation.set(1.1+Math.sin(t)*.2,t*1.5,0);z.l.rotation.y=t*2}
     else if(z.k==='rayon'){const c=z.own.cast,tr=c&&c.i===1?.10:.035*Math.max(0,1-k*z.T*1.6),e=Math.min(1,k*z.T*9);z.e.position.y=.95*e+1.8*(1-e);z.e.rotation.z=Math.sin(t*70+z.x*9)*tr*3;z.e.visible=z.t>1||Math.sin(t*18)>-.3;if(Math.random()<dt*5)lum.add(z.x+rn(-.15,.15),rn(.3,1.3),z.z+rn(-.15,.15),0,rn(.4,1),0,.6,.14,co(0xf0dc50),0,0)}
     else if(z.k==='eclipse'){if(vuPar(0,z.own)){z.x=z.own.x;z.z=z.own.z}z.m.position.set(z.x,0,z.z);if(Math.random()<dt*30){const a=Math.random()*TAU;lum.add(z.x+Math.cos(a)*z.r*.98,.12,z.z+Math.sin(a)*z.r*.98,-Math.sin(a)*1.2,rn(.4,1.6),Math.cos(a)*1.2,rn(.4,.8),.16,co(0xe8d84a),0,.5)}if(Math.random()<dt*14){const a=Math.random()*TAU,d=Math.sqrt(Math.random())*z.r*.9;fum.add(z.x+Math.cos(a)*d,.2,z.z+Math.sin(a)*d,0,.5,0,.9,1.5,co(0x0c0a10),-.2,2,1)}}
+    else if(z.k==='temps'){if(vuPar(0,z.own)){z.x=z.own.x;z.z=z.own.z}z.m.position.set(z.x,0,z.z);if(Math.random()<dt*16){const a=Math.random()*TAU,d=Math.sqrt(Math.random())*z.r*.95;lum.add(z.x+Math.cos(a)*d,rn(.2,1.8),z.z+Math.sin(a)*d,0,.12,0,rn(.6,1.1),.13,co(0xc9f25a),0,0)}}
     else if(z.k==='ble'){const e=Math.min(1,k*z.T*3.5,z.t*2.5);for(const o of z.L)o.scale.set(1,Math.max(.01,e),1)}
     else if(z.k==='double')z.M.anime(z.faux,dt)}}
 </script><script src="modeles.js"></script><script src="sondes.js"></script><script src="rendu.js"></script><script>
@@ -571,10 +603,10 @@ function vueEnt(o){const g=o.m=new THREE.Group();o.mod=modele(o.g);o.mod.M.scale
 function oteEnt(o){if(o.m){libere(o.m);o.mod.libere();for(const m of o.tl)libere(m)}if(o.dom)o.dom.remove()}
 /* zones annoncées pendant la préparation d'un sort */
 function teleg(o,vis){let n=0;const M=(ty,x,z,a,sx,sz,q,la=1)=>{const m=o.tl[n++];if(!m)return;m.visible=true;const u=m.material.uniforms;u.ty.value=ty;u.q.value=q;u.la.value=la;m.scale.set(sx,1,sz);m.position.set(x,.11+n*.004+o.id*.002,z);m.rotation.y=a};
-  const rect=(a,l,w,q)=>{const r=Rad(o);M(0,o.x+Math.sin(a)*(l/2+r),o.z+Math.cos(a)*(l/2+r),a+Math.PI,w,l/2,q,l)};
+  const rect=(a,l,w,q)=>{const r=Rad(o);M(0,o.x+Math.sin(a)*(l/2+r),o.z+Math.cos(a)*(l/2+r),a+Math.PI,w,l/2,q,l)},rico=(a,t,q)=>{for(const[x,z,b,l]of trajet(o,a,t.l))if(l>.2)M(0,x+Math.sin(b)*l/2,z+Math.cos(b)*l/2,b+Math.PI,t.w,l/2,q,l)};
   if(vis&&!o.dead){if(o.charge>=0){const k=o.charge/.7;rect(o.face,6+6*k,.7+.5*k,k)}
-    if(o.cast){const c=o.cast,t=c.s.tele,q=1-c.t/c.T;if(t){if(t.t==='rect')rect(c.a,t.l,t.w,q);else if(t.t==='soi')M(1,o.x,o.z,0,t.r,t.r,q);else if(t.t==='cone')M(2,o.x,o.z,c.a,t.r+.5,t.r+.5,q);else if(t.t==='cercle'){const[x,z]=vise(o,c.ax,c.az,t.p);M(1,x,z,0,t.r,t.r,q)}else if(t.t==='croisee')for(const[a,b]of traits(o)){const l=hyp(b.x-a.x,b.z-a.z);M(0,(a.x+b.x)/2,(a.z+b.z)/2,ang(b.x-a.x,b.z-a.z)+Math.PI,.55,l/2,q,l)}else if(t.t==='rappel')for(const z of rayonsDe(o)){const l=hyp(o.x-z.x,o.z-z.z);M(0,(o.x+z.x)/2,(o.z+z.z)/2,ang(o.x-z.x,o.z-z.z)+Math.PI,.3,l/2,q,l)}else if(t.t==='foyers'){const L=zones.filter(z=>z.k==='foyer'&&z.own===o);if(!L.length)M(1,o.x,o.z,0,3,3,q);for(const z of L)M(1,z.x,z.z,0,4,4,q)}else if(t.t==='eau'){for(const z of zones)if(z.k==='eau'&&z.own===o){z.jugé=1;if(Math.random()<.35)lum.add(z.x+rn(-z.r,z.r)*.7,.1,z.z+rn(-z.r,z.r)*.7,0,rn(2,5)*q,0,.4,.2,co(0xd8fff4),0,0)}}}}
-    else if(o===P&&sel>=0&&o.K.s[sel].tele&&o.dedans){const t=o.K.s[sel].tele,[ax,az]=visee();if(t.t==='rect')rect(o.face,t.l,t.w,0);else if(t.t==='soi')M(1,o.x,o.z,0,t.r,t.r,0);else if(t.t==='cercle'){const[x,z]=vise(o,ax,az,t.p);M(1,x,z,0,t.r,t.r,0)}else if(t.t==='rappel')for(const z of rayonsDe(o)){const l=hyp(o.x-z.x,o.z-z.z);M(0,(o.x+z.x)/2,(o.z+z.z)/2,ang(o.x-z.x,o.z-z.z)+Math.PI,.3,l/2,0,l)}}}
+    if(o.cast){const c=o.cast,t=c.s.tele,q=1-c.t/c.T;if(t){if(t.t==='ricochet')rico(c.a,t,q);else if(t.t==='rect')rect(c.a,t.l,t.w,q);else if(t.t==='soi')M(1,o.x,o.z,0,t.r,t.r,q);else if(t.t==='cone')M(2,o.x,o.z,c.a,t.r+.5,t.r+.5,q);else if(t.t==='cercle'){const[x,z]=vise(o,c.ax,c.az,t.p);M(1,x,z,0,t.r,t.r,q)}else if(t.t==='croisee')for(const[a,b]of traits(o)){const l=hyp(b.x-a.x,b.z-a.z);M(0,(a.x+b.x)/2,(a.z+b.z)/2,ang(b.x-a.x,b.z-a.z)+Math.PI,.55,l/2,q,l)}else if(t.t==='rappel')for(const z of rayonsDe(o)){const l=hyp(o.x-z.x,o.z-z.z);M(0,(o.x+z.x)/2,(o.z+z.z)/2,ang(o.x-z.x,o.z-z.z)+Math.PI,.3,l/2,q,l)}else if(t.t==='foyers'){const L=zones.filter(z=>z.k==='foyer'&&z.own===o);if(!L.length)M(1,o.x,o.z,0,3,3,q);for(const z of L)M(1,z.x,z.z,0,4,4,q)}else if(t.t==='eau'){for(const z of zones)if(z.k==='eau'&&z.own===o){z.jugé=1;if(Math.random()<.35)lum.add(z.x+rn(-z.r,z.r)*.7,.1,z.z+rn(-z.r,z.r)*.7,0,rn(2,5)*q,0,.4,.2,co(0xd8fff4),0,0)}}}}
+    else if(o===P&&sel>=0&&o.K.s[sel].tele&&o.dedans){const t=o.K.s[sel].tele,[ax,az]=visee();if(t.t==='ricochet')rico(o.face,t,0);else if(t.t==='cone')M(2,o.x,o.z,o.face,t.r+.5,t.r+.5,0);else if(t.t==='rect')rect(o.face,t.l,t.w,0);else if(t.t==='soi')M(1,o.x,o.z,0,t.r,t.r,0);else if(t.t==='cercle'){const[x,z]=vise(o,ax,az,t.p);M(1,x,z,0,t.r,t.r,0)}else if(t.t==='rappel')for(const z of rayonsDe(o)){const l=hyp(o.x-z.x,o.z-z.z);M(0,(o.x+z.x)/2,(o.z+z.z)/2,ang(o.x-z.x,o.z-z.z)+Math.PI,.3,l/2,0,l)}}}
   while(n<3)o.tl[n++].visible=false}
 /* ================= terrasses de départ ================= */
 const hubs=[1,-1].map((s,i)=>{const g=new THREE.Group();g.position.set(0,0,s*HUB.z);if(s<0)g.rotation.y=Math.PI;const eq=C3(EQH[i]);
@@ -640,6 +672,8 @@ function draw(dt){{const v=P&&!P.dead&&phase!=='menu'&&zones.some(q=>q.k==='ecli
     else if(s.k==='vague'){for(let i=0;i<3;i++){const q=rn(-1.4,1.4);lum.add(s.x+c*q,rn(.6,1.6),s.z-n*q,rn(-.6,.6)-n*2,rn(.5,2.5),rn(-.6,.6)-c*2,.5,.26,co(0xc8fff0),8,.6)}s.m.scale.y=clamp(s.t*6,0,1)*clamp(s.left*.8+.25,0,1)}
     else if(s.k==='tison'){for(let i=0;i<2;i++)lum.add(s.x+rn(-.1,.1),y+rn(-.1,.1),s.z+rn(-.1,.1),rn(-.5,.5),rn(.3,1.4),rn(-.5,.5),.45,s.vif?.6:.4,co(s.vif?0x9fc8ff:0x3f7cff),-1,1);s.m.scale.setScalar(s.vif?1.5:1)}
     else if(s.k==='rayon'||s.k==='rappel'){s.m.rotation.z=s.k==='rayon'?t*16:Math.sin(t*30)*.3;if(Math.random()<.5)lum.add(s.x,y,s.z,rn(-.4,.4),rn(0,.8),rn(-.4,.4),.3,.16,co(0xf0dc50),2,1)}
+    else if(s.k==='verdict'){s.m.rotation.set(0,s.a,0);for(let i=0;i<2;i++)lum.add(s.x+rn(-.1,.1),y,s.z+rn(-.1,.1),rn(-.8,.8),rn(-.2,.9),rn(-.8,.8),.4,.2,co(0xc9f25a),1,1)}
+    else if(s.long&&s.k==='balle'){if(Math.random()<.6)lum.add(s.x,y,s.z,rn(-.4,.4),rn(0,.6),rn(-.4,.4),.3,.16,co(0xc9f25a),0,0)}
     else if(s.k==='clou'&&Math.random()<.4)lum.add(s.x,y,s.z,0,0,0,.3,.14,co(0xeaf2ff),0,0)}
   for(let i=rubans.length;i--;){const r=rubans[i];r.t-=dt;if(r.o&&r.t>.25)r.r.maj(r.o.x,.35,r.o.z);r.r.m.material.uniforms.o.value=clamp(r.t/.25,0,1);if(r.o)r.r.m.visible=r.o.vis;if(r.t<=0){r.r.fin();rubans.splice(i,1)}}
   majZones(dt,t);majSoins(dt,t);
@@ -658,7 +692,7 @@ function draw(dt){{const v=P&&!P.dead&&phase!=='menu'&&zones.some(q=>q.k==='ecli
 let ac=null,sound=true,nb=null;
 function tone(f,d,v=.12,type='sine'){if(!sound||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);if(type!=='sine')o.frequency.exponentialRampToValueAtTime(Math.max(30,f*.6),ac.currentTime+d);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
 function souffle(d,v,f){if(!sound||!ac)return;if(!nb){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;q.type='bandpass';q.frequency.setValueAtTime(f,ac.currentTime);q.frequency.exponentialRampToValueAtTime(f*.35,ac.currentTime+d);q.Q.value=.8;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);s.connect(q).connect(g).connect(ac.destination);s.start(0,Math.random()*.5);s.stop(ac.currentTime+d)}
-let sonCoup=(moi,d)=>{tone(moi?120:180,.16,.09,'triangle');souffle(.08,.08+d*.004,moi?500:900)},sonPrep=o=>{if(o===P||o.vis)tone(o.K.id==='foyer'?330:220,.4,.05,'triangle')},sonSort=(o,i,k=0)=>{const v=o===P?1:o.vis?.5:.15;({colosse:()=>i===0?(tone(80+30*k,.28,.2*v,'triangle'),souffle(.16,.14*v,500)):i===2?souffle(.3,.18*v,500):tone(210,.18,.08*v,'square'),reine:()=>souffle(.22,.12*v,1800-i*250),moissons:()=>i!==0&&souffle(.2,.14*v,1500),chemins:()=>tone(720-i*70,.1,.05*v,'square'),couchant:()=>i===3?(tone(55,.9,.16*v,'triangle'),souffle(.5,.1*v,260)):i===4?0:(tone(i===1?990:1320,.09,.04*v,'triangle'),souffle(.14,.13*v,i===2?700:3200)),foyer:()=>(souffle(.25,.12*v,900),tone(260+i*40,.2,.05*v))})[o.K.id]()};
+let sonCoup=(moi,d)=>{tone(moi?120:180,.16,.09,'triangle');souffle(.08,.08+d*.004,moi?500:900)},sonPrep=o=>{if(o===P||o.vis)tone(o.K.id==='foyer'?330:220,.4,.05,'triangle')},sonSort=(o,i,k=0)=>{const v=o===P?1:o.vis?.5:.15;({colosse:()=>i===0?(tone(80+30*k,.28,.2*v,'triangle'),souffle(.16,.14*v,500)):i===2?souffle(.3,.18*v,500):tone(210,.18,.08*v,'square'),reine:()=>souffle(.22,.12*v,1800-i*250),moissons:()=>i!==0&&souffle(.2,.14*v,1500),chemins:()=>tone(720-i*70,.1,.05*v,'square'),couchant:()=>i===3?(tone(55,.9,.16*v,'triangle'),souffle(.5,.1*v,260)):i===4?0:(tone(i===1?990:1320,.09,.04*v,'triangle'),souffle(.14,.13*v,i===2?700:3200)),dandy:()=>i===2?souffle(.24,.15*v,900):i===3?0:(souffle(i?.22:.07,(i?.24:.15)*v,i===1?900:2200),tone(i===4?62:i===1?84:o.main?138:122,i?.32:.09,(i?.2:.11)*v,'triangle')),foyer:()=>(souffle(.25,.12*v,900),tone(260+i*40,.2,.05*v))})[o.K.id]()};
 </script>
 <script src="interface.js"></script>
 <script src="lib/peerjs.min.js"></script>

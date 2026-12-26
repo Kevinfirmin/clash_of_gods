@@ -17,7 +17,7 @@
 #salon .sp{display:grid;grid-template-columns:68px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:14px;text-align:left;min-height:76px;padding:4px 12px 4px 4px;background:#120F0C;border:0;border-left:4px solid var(--am);color:var(--os)}
 #salon .sp.e{border-color:var(--en)}#salon .sp.moi{box-shadow:0 0 0 2px var(--os)}#salon .sp img,#salon .sp .q{grid-row:1/3;width:68px;height:68px;object-fit:cover;object-position:50% 25%;display:grid;place-items:center;font-size:38px}
 #salon .sp b{align-self:end;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#salon .sp i{font-style:normal;font-size:16px;color:var(--gr)}#salon .sp:enabled{cursor:pointer}#salon .sp:enabled:hover{background:#2C241B}
-#salon .dix{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}#salon .dix button{padding:0 0 8px;background:#120F0C;border:2px solid #000;box-shadow:0 0 0 1px var(--br2);text-align:center;color:var(--os)}
+#salon .dix{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}#salon .dix button{padding:0 0 8px;background:#120F0C;border:2px solid #000;box-shadow:0 0 0 1px var(--br2);text-align:center;color:var(--os)}
 #salon .dix img{display:block;width:100%;height:96px;object-fit:cover;object-position:50% 25%;filter:brightness(.75)}#salon .dix .on{box-shadow:0 0 0 3px var(--os)}#salon .dix .on img,#salon .dix button:hover img{filter:none}
 #salon .dix b{display:block;font:700 20px/1.1 var(--ti);margin-top:7px}#salon .dix i{display:block;font-style:normal;font-size:15px;color:var(--gr)}
 #salon .inv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}#salon .inv .bt{height:46px}#salon .inv p{grid-column:1/-1;font-size:16px;line-height:1.35}

@@ -140,7 +140,7 @@ const code_=a=>{if(a===undefined||a===null)return 0;if(typeof a==='number')retur
 const note=(n,a)=>evs.push([++evN,Math.round(now()-tb),n,...a.map(code_)]);
 const FX={};/* nom -> fonction d'origine */
 const suis=(n,f)=>{FX[n]=f;return(...a)=>{if(heb()&&!muet)note(n,a);muet++;try{return f(...a)}finally{muet--}}},tais=f=>(...a)=>{muet++;try{return f(...a)}finally{muet--}};
-[fxElan,fxEclat,fxImpact,fxFrappe,fxGlas,fxCloche,fxGeyser,fxFauche,fxRecolte,fxAspire,fxDisparait,fxTrait,fxRavivee,fxBouclier,fxBris,fxPare,fxSoin,fxMort,fxPierre,fxZenith]=Object.entries({fxElan,fxEclat,fxImpact,fxFrappe,fxGlas,fxCloche,fxGeyser,fxFauche,fxRecolte,fxAspire,fxDisparait,fxTrait,fxRavivee,fxBouclier,fxBris,fxPare,fxSoin,fxMort,fxPierre,fxZenith}).map(([n,f])=>suis(n,f));
+[fxElan,fxEclat,fxImpact,fxFrappe,fxGlas,fxCloche,fxGeyser,fxFauche,fxRecolte,fxAspire,fxDisparait,fxTrait,fxRavivee,fxBouclier,fxBris,fxPare,fxSoin,fxMort,fxPierre,fxZenith,fxCanon,fxRicochet,fxTemps]=Object.entries({fxElan,fxEclat,fxImpact,fxFrappe,fxGlas,fxCloche,fxGeyser,fxFauche,fxRecolte,fxAspire,fxDisparait,fxTrait,fxRavivee,fxBouclier,fxBris,fxPare,fxSoin,fxMort,fxPierre,fxZenith,fxCanon,fxRicochet,fxTemps}).map(([n,f])=>suis(n,f));
 fxDos=suis('fxDos',fxDos);gerbe=suis('gerbe',gerbe);fxFin=suis('fxFin',fxFin);shards=suis('shards',shards);sonPrep=suis('sonPrep',sonPrep);sonSort=suis('sonSort',sonSort);num=suis('num',num);annonceMort=suis('annonceMort',annonceMort);
 vueZone=tais(vueZone);oteZone=tais(oteZone);vueTir=tais(vueTir);oteTir=tais(oteTir);nouvelleManche=tais(nouvelleManche);finManche=tais(finManche);draw=tais(draw);
 const chip0=chip;chip=(c,n)=>{if(heb()&&!muet&&c&&c.frag!==undefined&&!c.off)note('chip',[c.a[0],c.a[1]]);return tais(chip0)(c,n)};
@@ -150,7 +150,7 @@ const hurt0=hurt;hurt=(src,o,d,q={})=>{const a=o&&o.hp,r=hurt0(src,o,d,q);if(heb
 const vueDe=(o,i,c)=>{const v=o.eq===c||o.vu[c];if(!v)return[i,(o.dead?2:0)|(o.dedans?4:0),r2(o.hp)];const s={};const p=(k,x)=>{if(x>.005)s[k]=r2(x)};
   p('st',o.stun);p('sl',o.slow);p('rv',o.rev);p('iv',o.inv);p('li',o.lie);p('tr',o.trempe);p('pa',o.pasT);if(o.sh>0)s.sh=[r2(o.sh),r2(o.shT)];if(o.charge>=0)s.ch=r2(o.charge);
   if(o.cast){const q=o.cast;s.ca=[q.i,r2(q.t),r2(q.a),r2(q.ax),r2(q.az)]}if(o.dash){const q=o.dash;s.da=[r2(q.x),r2(q.z),r2(q.t),r2(q.v),q.over?1:0,q.garde?1:0]}if(o.saut){const q=o.saut;s.sa=[r2(q.x0),r2(q.z0),r2(q.x1),r2(q.z1),r2(q.t),q.T]}
-  if(o.bleed)s.bl=[o.bleed.n,r2(o.bleed.t)];if(o.dead)s.mo=r2(o.morT);if(o.tire)s.ti=ref(o.tire.o);if(o.piste)s.pi=ref(o.piste);p('ro',o.route);
+  if(o.bleed)s.bl=[o.bleed.n,r2(o.bleed.t)];if(o.dead)s.mo=r2(o.morT);if(o.tire)s.ti=ref(o.tire.o);if(o.piste)s.pi=ref(o.piste);p('ro',o.K.id==='dandy'?o.balles:o.route);
   if(o.eq===c){if(o.cd.some(x=>x>0))s.cd=o.cd.map(r2);if(Math.abs(o.kx)+Math.abs(o.kz)>.1)s.k=[r2(o.kx),r2(o.kz)]}
   return[i,1|(o.dead?2:0)|(o.dedans?4:0),r2(o.hp),r2(o.x),r2(o.z),r2(o.vx),r2(o.vz),r2(dA(o.face,0)),o.geste||'',Math.min(9,r2(o.gT)),s]};
 const PH=['prep','combat','fin','bilan'];
@@ -158,7 +158,7 @@ function envoieEtat(){const t=now(),v=[0,0];for(const c of[0,1])if(ents.some(o=>
   while(evs.length&&t-tb-evs[0][1]>500)evs.shift();
   const S={n:++numS,t:Math.round(t-tb),k:mid,p:[PH.indexOf(phase),r2(phT),manche,scoreM[0],scoreM[1],r2(tMatch)],v,a:ents.map(o=>o.net?[o.net.s,Math.round(t-o.net.t)]:0),
     z:zones.map(z=>{const q=[z.nid||(z.nid=++idZ),z.k,ref(z.own),r2(z.x),r2(z.z),r2(z.r),r2(z.t),z.T];if(z.k==='cloche')q.push(z.n);else if(z.k==='double')q.push(r2(z.face));else if(z.k==='eau')q.push(z.lent?1:0);return q}),
-    b:shots.map(s=>[s.nid||(s.nid=++idZ),s.k,ref(s.own),r2(s.a),r2(s.x),r2(s.z),r2(s.left),s.sp,r2(s.w),s.k==='onde'?r2(s.kf||0):s.k==='clou'?(s.long?1:0):(s.vif?1:0)]),
+    b:shots.map(s=>[s.nid||(s.nid=++idZ),s.k,ref(s.own),r2(s.a),r2(s.x),r2(s.z),r2(s.left),s.sp,r2(s.w),s.k==='onde'?r2(s.kf||0):s.k==='clou'||s.k==='balle'?(s.long?1:0):(s.vif?1:0)]),
     o:idol.reduce((m,q,i)=>m|(cols.some(c=>c.frag===i&&c.off)?1<<i:0),0),h:soins.map(s=>r2(s.t)),e:evs};
   if(phase==='bilan')S.x=ents.map(o=>['deg','soin','pris','kill'].map(k=>Math.round(o.st[k])));
   /* 4 Ko au plus par joueur : les effets les plus anciens partent d'abord */
@@ -197,14 +197,14 @@ function phases(S){const[p,ph,m,a,b,tm]=S.p.map(x=>N(x)),n=PH[p]||'prep',c=camp(
   let mod=false;for(const c of cols)if(c.frag!==undefined){const o=!!(S.o>>c.frag&1);if(!!c.off!==o){c.off=o;mod=true}}if(mod)build()}
 let av=[0,0];
 const etat=(o,E,s,moi)=>{o.stun=N(s.st);if(o.stun>0&&!(o.stunM>=o.stun))o.stunM=o.stun;if(!o.stun)o.stunM=0;o.slow=N(s.sl);o.slowM=o.slow?Math.max(o.slowM||0,o.slow):0;o.rev=N(s.rv);o.inv=N(s.iv);o.lie=N(s.li);o.trempe=N(s.tr);o.pasT=N(s.pa);
-  const sh=L(s.sh);o.sh=N(sh[0]);o.shT=N(sh[1]);o.shM=o.sh?Math.max(o.shM||0,o.sh):0;o.charge=fini(s.ch)?s.ch:-1;o.bleed=s.bl?{n:clamp(N(s.bl[0],1)|0,1,3),t:N(s.bl[1]),k:0,src:null}:null;o.route=N(s.ro);o.piste=ent(s.pi)||null;o.tire=ent(s.ti)?{o:ent(s.ti),t:1}:null;
+  const sh=L(s.sh);o.sh=N(sh[0]);o.shT=N(sh[1]);o.shM=o.sh?Math.max(o.shM||0,o.sh):0;o.charge=fini(s.ch)?s.ch:-1;o.bleed=s.bl?{n:clamp(N(s.bl[0],1)|0,1,3),t:N(s.bl[1]),k:0,src:null}:null;o.route=N(s.ro);if(o.K.id==='dandy')o.balles=clamp(Math.round(N(s.ro,6)),1,6);o.piste=ent(s.pi)||null;o.tire=ent(s.ti)?{o:ent(s.ti),t:1}:null;
   const q=L(s.ca);o.cast=q.length&&o.K.s[q[0]]?{i:q[0],s:o.K.s[q[0]],t:N(q[1]),T:o.K.s[q[0]].w||.1,a:N(q[2]),ax:N(q[3]),az:N(q[4])}:null;const d=L(s.da);o.dash=d.length?{x:N(d[0]),z:N(d[1]),t:N(d[2]),v:N(d[3]),over:d[4],garde:d[5]}:null;
   const j=L(s.sa);o.saut=j.length?{x0:N(j[0]),z0:N(j[1]),x1:N(j[2]),z1:N(j[3]),t:N(j[4]),T:N(j[5],.46,.1,2)}:null;const g=T(E[8],10),gt=N(E[9],9);if(g!==o.geste||Math.abs(gt-o.gT)>.12&&(gt<2||o.gT<2)){o.geste=g;o.gT=gt}
   if(o.eq===0){const cd=L(s.cd);for(let i=0;i<5;i++)o.cd[i]=N(cd[i],0,0,60)}};
 function commun(o,E){const f=N(E[1]);o.hp=N(E[2],o.hp,0,o.max);o.dedans=!!(f&4);const d=f&2?1:0;if(d&&!o.dead){o.morT=0;o.cast=o.dash=o.saut=null;o.charge=-1;o.bleed=null}o.dead=d;if(o.eq)o.vu[0]=!!(f&1);return!!(f&1)}
 /* ce qui est à moi s'applique tout de suite */
 function monEtat(S,t){const E=L(S.E.find(e=>L(e)[0]===moiI));if(E.length<11)return;const s=E[10]||{};commun(P,E);etat(P,E,s);const m=moi_,k=L(s.k);
-  const vx=N(E[5]),vz=N(E[6]);Object.assign(m,{x:N(E[3]),z:N(E[4]),vx,vz,kx:N(k[0]),kz:N(k[1]),dedans:P.dedans,dash:P.dash&&{...P.dash},saut:P.saut&&{...P.saut},stun:P.stun,slow:P.slow,mvc:P.cast?P.cast.s.mv??.5:1,ch:P.charge>=0,piste:P.piste?1:0,dead:P.dead});
+  const vx=N(E[5]),vz=N(E[6]);Object.assign(m,{x:N(E[3]),z:N(E[4]),vx,vz,kx:N(k[0]),kz:N(k[1]),dedans:P.dedans,dash:P.dash&&{...P.dash},saut:P.saut&&{...P.saut},stun:P.stun,slow:P.slow,mvc:P.cast?P.cast.i===0&&presse(P)?1:P.cast.s.mv??.5:1,ch:P.charge>=0,piste:P.piste?1:0,dead:P.dead});
   /* rejoue mes commandes que l'hébergeur n'avait pas encore reçues */
   const a=L(L(S.a)[moiI]),e=envois.find(q=>q.s===a[0]);let tq=e?e.t+N(a[1],0,0,2000):t-120;tq=Math.max(tq,t-450);while(hist.length&&hist[0].t<=tq)hist.shift();for(const h of hist)bouge_(m,h.x,h.z,h.d);
   const dx=P.x-m.x,dz=P.z-m.z;off=hyp(dx,dz)>(P.g==='chemins'?2.6:6)?[0,0]:[dx,dz];if(!m.dash)P.dash=null;if(!m.saut)P.saut=null}
@@ -214,11 +214,11 @@ function bouge_(o,mx,mz,dt){if(o.dead)return;let sp=cfg.speed*o.mvc;if(o.ch)sp*=
   if(o.dash){const s=o.dash;s.t-=dt;o.vx=s.x*s.v;o.vz=s.z*s.v;if(s.t<=0){o.dash=null;o.vx=mx*sp;o.vz=mz*sp}}else{const e=1-Math.exp(-dt*14);o.vx+=(mx*sp-o.vx)*e;o.vz+=(mz*sp-o.vz)*e}
   o.x+=(o.vx+o.kx)*dt;o.z+=(o.vz+o.kz)*dt;const f=Math.exp(-dt*7);o.kx*=f;o.kz*=f;solve(o,o.dash&&o.dash.over)}
 /* zones et tirs : les miens dès réception, ceux des autres à l'heure de l'affichage */
-const ZK=['eau','foyer','cloche','borne','ble','double','rayon','eclipse'],SK=['onde','chaine','lance','vague','ronce','clou','tison','rayon','rappel'];
+const ZK=['eau','foyer','cloche','borne','ble','double','rayon','eclipse','temps'],SK=['onde','chaine','lance','vague','ronce','clou','tison','rayon','rappel','balle','plomb','verdict'];
 function zonesTirs(S,moi){const a=o=>(o===P)===moi,vus=new Set();
-  for(const q of L(S.z).slice(0,60)){const own=ent(L(q)[2]);if(!own||!a(own)||!ZK.includes(q[1]))continue;vus.add(q[0]);let z=zones.find(z=>z.nid===q[0]);if(!z){const e=q[1]==='cloche'?{n:3,hp:2,im:0,va:1}:q[1]==='borne'?{hp:1}:q[1]==='double'?{face:N(q[8]),hp:1}:q[1]==='eau'?{lent:q[8]}:{};z=zone(own,q[1],N(q[3]),N(q[4]),N(q[5],1,.1,8),N(q[6]),e);z.nid=q[0];z.T=N(q[7],5,.1,60)}z.t=N(q[6]);if(z.k==='eclipse'&&!vis_(own)){z.x=N(q[3]);z.z=N(q[4])}if(z.k==='cloche'&&z.n!==q[8]){z.n=N(q[8],3,0,3);z.va=1.6}}
+  for(const q of L(S.z).slice(0,60)){const own=ent(L(q)[2]);if(!own||!a(own)||!ZK.includes(q[1]))continue;vus.add(q[0]);let z=zones.find(z=>z.nid===q[0]);if(!z){const e=q[1]==='cloche'?{n:3,hp:2,im:0,va:1}:q[1]==='borne'?{hp:1}:q[1]==='double'?{face:N(q[8]),hp:1}:q[1]==='eau'?{lent:q[8]}:{};z=zone(own,q[1],N(q[3]),N(q[4]),N(q[5],1,.1,8),N(q[6]),e);z.nid=q[0];z.T=N(q[7],5,.1,60)}z.t=N(q[6]);if((z.k==='eclipse'||z.k==='temps')&&!vis_(own)){z.x=N(q[3]);z.z=N(q[4])}if(z.k==='cloche'&&z.n!==q[8]){z.n=N(q[8],3,0,3);z.va=1.6}}
   for(const z of[...zones])if(a(z.own)&&!vus.has(z.nid))finZone(z);
-  vus.clear();for(const q of L(S.b).slice(0,40)){const own=ent(L(q)[2]);if(!own||!a(own)||!SK.includes(q[1]))continue;vus.add(q[0]);let s=shots.find(s=>s.nid===q[0]);if(!s){s={own,k:q[1],nid:q[0],a:N(q[3]),sp:N(q[7],15,1,60),w:N(q[8],.4,.05,3),dmg:0,touche:new Set(),t:0,kf:N(q[9]),long:q[1]==='clou'&&!!q[9]};shots.push(s);vueTir(s)}s.x=N(q[4]);s.z=N(q[5]);s.left=N(q[6]);if(s.k==='tison')s.vif=q[9]}
+  vus.clear();for(const q of L(S.b).slice(0,40)){const own=ent(L(q)[2]);if(!own||!a(own)||!SK.includes(q[1]))continue;vus.add(q[0]);let s=shots.find(s=>s.nid===q[0]);if(!s){s={own,k:q[1],nid:q[0],a:N(q[3]),sp:N(q[7],15,1,60),w:N(q[8],.4,.05,3),dmg:0,touche:new Set(),t:0,kf:N(q[9]),long:(q[1]==='clou'||q[1]==='balle')&&!!q[9]};shots.push(s);vueTir(s)}s.x=N(q[4]);s.z=N(q[5]);s.left=N(q[6]);if(s.k==='tison')s.vif=q[9]}
   for(let i=shots.length;i--;){const s=shots[i];if(a(s.own)&&!vus.has(s.nid)){oteTir(s);shots.splice(i,1)}}}
 /* les autres personnages, un peu dans le passé pour rester fluides */
 let fait=null;
