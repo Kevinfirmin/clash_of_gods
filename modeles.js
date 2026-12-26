@@ -62,32 +62,49 @@ const POSES=(()=>{const V=(...a)=>a,C={
    eclipse:{U:V(-.40,-.30,.86),F:V(.66,.20,.72),W:V(.90,.30,.30),u:V(.40,-.30,.86),f:V(-.66,.20,.72),w2:V(-.90,.30,.30),lean:.50,head:-.30,bas:.38,g:[.16,.30],d:[-.18,-.26]},
    zenith:{U:V(-.18,.96,.22),F:V(.05,1,.02),W:V(.04,1,-.04),u:V(.70,-.40,.55),f:V(.55,-.20,.80),w2:V(.60,-.30,.74),lean:-.22,twist:-.16,head:.40,bas:.0,g:[.10,.18],d:[-.12,-.20]},
    abat:{U:V(-.05,-.20,.98),F:V(.10,-.60,.80),W:V(.08,-.50,.86),u:V(.75,-.40,-.50),f:V(.60,-.30,-.74),w2:V(.55,-.10,-.82),lean:.66,twist:.34,hy:.16,head:-.40,yaw:-.2,bas:.36,pz:.18,g:[.12,.60],d:[-.16,-.52]}},
-  colosse:{...C,
-   repos:{U:V(-.52,-.84,-.04),F:V(-.40,-.86,.30),W:V(-.34,-.50,.80),u:V(.58,-.78,.14),f:V(.30,-.72,.62),lean:.16,twist:-.30,hy:-.26,hr:.07,roll:-.12,ht:.07,head:-.12,yaw:.26,bas:.11,px:.05,g:[.17,.26],d:[-.15,-.20]}}};return D})();
+  /* Colosse : les mains suivent la masse. m = main droite depuis le milieu des épaules, p = angle du manche (0 tête au sol, 1.57 devant, 3.14 en l'air, plus = dans le dos), q = de côté,
+     s = où la main tient le manche depuis la tête, sol = tête posée, dx = deuxième main (ec = écart), po = pouce vers la tête (coup) ou vers le bout (bâton) */
+  colosse:{
+   repos:{m:V(-.80,-.74,.60),p:.05,q:-.10,s:1.3,sol:1,u:V(.24,-.95,.02),f:V(.06,-.95,.28),lean:.09,twist:.14,hy:.18,hr:-.06,roll:.07,ht:-.06,head:-.06,yaw:-.10,bas:.05,px:-.04,g:[.13,.20],d:[-.10,-.10]},
+   repos2:{m:V(-.80,-.70,.62),p:.08,q:-.14,s:1.3,sol:1,u:V(.28,-.94,.10),f:V(.06,-.93,.36),lean:.13,twist:-.08,hy:-.12,hr:.06,roll:-.06,ht:.08,head:-.10,yaw:.16,bas:.08,px:.05,g:[.13,.20],d:[-.10,-.10]},
+   marche:{m:V(-.62,-.25,.72),p:3.90,q:.02,s:2.0,po:1,u:V(.34,-.92,.0),f:V(.16,-.90,.42),lean:.22,twist:-.05,head:-.14,bas:.08},
+   arme:{m:V(-.62,.02,.48),p:3.66,q:-.22,s:1.65,po:1,dx:1,ec:.62,u:V(.20,-.40,.90),f:V(-.55,.30,.75),lean:-.10,twist:-.34,hy:-.26,roll:-.05,head:.04,yaw:.30,bas:.17,px:-.05,pz:-.12,g:[.14,.36],d:[-.20,-.34]},
+   frappe:{m:V(-.62,-.86,.76),p:1.25,q:.08,s:1.92,po:1,dx:1,ec:.52,u:V(.10,-.60,.80),f:V(-.30,-.60,.74),lean:.44,twist:.16,hy:.16,roll:.04,head:-.28,yaw:-.12,bas:.27,pz:.18,g:[.16,.60],d:[-.18,-.58]},
+   frappeS:{m:V(-.62,-.90,.72),p:1.20,q:.08,s:1.90,po:1,dx:1,ec:.52,u:V(.10,-.62,.78),f:V(-.30,-.64,.70),lean:.38,twist:.20,hy:.18,roll:.04,head:-.24,yaw:-.14,bas:.24,pz:.16,g:[.16,.58],d:[-.18,-.56]},
+   charge:{m:V(-.86,-.98,-.22),p:-1.18,q:.12,s:1.95,u:V(.30,-.38,.86),f:V(-.72,.10,.62),lean:.62,twist:-.40,head:-.42,yaw:.34,bas:.16,g:[.03,.05],d:[-.03,-.05]},
+   leve:{m:V(-.42,.22,.52),p:3.50,q:-.05,s:1.65,po:1,dx:1,ec:.62,u:V(.34,-.10,.90),f:V(-.30,.50,.80),lean:-.22,head:.22,bas:.06,g:[.18,.22],d:[-.18,-.22]},
+   glas:{m:V(-.62,-.86,.76),p:1.02,q:.26,s:2.15,po:1,dx:1,ec:.52,u:V(.08,-.34,.94),f:V(-.24,-.50,.83),lean:.54,head:-.36,bas:.42,pz:.02,g:[.26,.42],d:[-.26,-.36]},
+   glasS:{m:V(-.62,-.90,.72),p:.98,q:.26,s:2.10,po:1,dx:1,ec:.52,u:V(.08,-.42,.90),f:V(-.22,-.56,.80),lean:.46,head:-.28,bas:.36,pz:.02,g:[.26,.42],d:[-.26,-.36]},
+   lance:{m:V(-.84,-.76,.40),p:.02,q:-.30,s:1.3,sol:1,u:V(.10,-.10,1),f:V(-.04,.03,1),lean:.28,twist:-.60,hy:-.28,head:-.16,yaw:.56,bas:.20,pz:.16,g:[.08,.54],d:[-.20,-.48]},
+   pose:{m:V(-.82,-.70,.56),p:.04,q:-.15,s:1.3,sol:1,u:V(.30,-.45,.84),f:V(-.02,.40,.92),lean:-.02,twist:-.32,hy:-.16,head:.08,yaw:.28,bas:.08,g:[.13,.30],d:[-.14,-.22]},
+   gagne:{m:V(-.84,.42,.40),p:3.08,q:-.10,s:1.30,po:1,u:V(.50,-.80,.10),f:V(-.10,-.70,.60),lean:-.14,twist:-.12,head:.26,bas:.03,px:-.05,g:[.16,.10],d:[-.14,-.12]},
+   sonne:{m:V(-.34,-.62,.74),p:.10,q:-.10,s:1.2,sol:1,dx:1,ec:.40,u:V(.28,-.94,.16),f:V(.10,-.92,.36),lean:.44,twist:.06,roll:.08,head:-.40,yaw:.15,bas:.20,g:[.14,.10],d:[-.14,-.18]},
+   mort:{m:V(-1.0,-.35,-.42),p:.0,q:-.15,s:1.3,u:V(.45,-.85,.28),f:V(.10,-.70,.70),lean:1.0,twist:.18,roll:.12,head:-.55,yaw:.1,bas:.74,g:[.06,.10],d:[-.06,-.10]}}};return D})();
 const LUMI={colosse:[1.5,1.43,1.34],reine:[1.1,1.12,1.1],moissons:[1.5,1.4,1.32],chemins:[.84,.83,.81],foyer:[1.22,1.18,1.2]};
 const geoD={};
 function donnees(id){if(geoD[id])return geoD[id];const D=window.DIEUX[id],q=dec(D.p,Uint16Array),p=new Float32Array(D.n*3);for(let i=0;i<D.n;i++)for(let k=0;k<3;k++)p[i*3+k]=D.mn[k]+q[i*4+k]/65535*D.sz[k];
   const g=new THREE.BufferGeometry(),B_=(a,n,z)=>new THREE.BufferAttribute(a,n,z);g.setAttribute('position',B_(p,3));g.setAttribute('normal',B_(dec(D.nr,Int8Array),4,true));g.setAttribute('uv',B_(dec(D.uv,Uint16Array),2,true));g.setAttribute('skinIndex',B_(dec(D.si,Uint8Array),4));g.setAttribute('skinWeight',B_(dec(D.sw,Uint8Array),4,true));g.setIndex(B_(dec(D.i,D.n<65536?Uint16Array:Uint32Array),1));
-  if(D.so)g.setAttribute('sou',B_(dec(D.so,Uint8Array),4,true));return geoD[id]={g,sou:!!D.so,c:loadT(D.c,true),n:loadT(D.n_),r:loadT(D.r),os:D.os,v2:D.v===2}}
+  if(D.so)g.setAttribute('sou',B_(dec(D.so,Uint8Array),4,true));return geoD[id]={g,sou:!!D.so,c:loadT(D.c,true),n:loadT(D.n_),r:loadT(D.r),os:D.os,v2:D.v===2,prise:!!D.prise,ch:!!D.ch}}
 /* reflets : une nef sombre, un vitrail chaud d'un côté, le ciel froid de l'autre, des feux en bas */
 const envT=(()=>{const s=new THREE.Scene(),b=(c,i,x,y,z,w,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:C3(c).multiplyScalar(i)}));m.position.set(x,y,z);s.add(m)};s.background=C3(0x0b0d11);b(0xffd9a0,9,-7,7,-4,3,6,5);b(0xffc27a,5,-3,9,3,3,1,2);b(0x7fa8d8,2.2,8,5,-3,1,9,9);b(0x9db8d8,1.1,0,11,0,10,.5,8);b(0xff7a2a,4,5,-3,7,5,1.2,1.2);b(0xff6a1a,3,-6,-3,6,4,1,1);b(0x1a1410,1,0,-6,0,20,.5,20);const g=new THREE.PMREMGenerator(ren),t=g.fromScene(s,.03).texture;g.dispose();return t})();
-function modele(id){const D=donnees(id),K=DIEUX[id],U={fl:{value:C3(0)},br:{value:1},eT:{value:D.r},ec:{value:new THREE.Vector3(...K.em)},tt:T0,lag:{value:new THREE.Vector3()},vent:{value:1}},m=new THREE.MeshStandardMaterial({map:D.c,normalMap:D.n,roughnessMap:D.r,metalnessMap:D.r,roughness:.92,metalness:1,side:THREE.DoubleSide,envMap:envT,envMapIntensity:.9});if(D.v2)m.color.setScalar(1.10);else m.color.setRGB(...LUMI[id]);m.normalScale.set(.95,.95);
+function modele(id){const D=donnees(id),K=DIEUX[id],U={fl:{value:C3(0)},br:{value:1},eT:{value:D.r},ec:{value:new THREE.Vector3(...K.em)},tt:T0,lag:{value:new THREE.Vector3()},vent:{value:1}},m=new THREE.MeshStandardMaterial({map:D.c,normalMap:D.n,roughnessMap:D.r,metalnessMap:D.r,roughness:.92,metalness:1,side:THREE.DoubleSide,envMap:envT,envMapIntensity:.9});if(D.v2)m.color.setScalar(1.10);else m.color.setRGB(...LUMI[id]);m.normalScale.set(.95,.95);if(D.ch){m.alphaTest=.38;m.alphaToCoverage=false}
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);soleil(s);{const h=D.os.find(b=>b[0]==='tete')[2][1];s.vertexShader='varying float vHy;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvHy=position.y/'+h.toFixed(3)+';')}if(D.sou)s.vertexShader='attribute vec4 sou;uniform vec3 lag;uniform float tt,vent;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat so=sou.x*sou.x;transformed+=lag*so;transformed.x+=so*vent*(.045*sin(tt*2.1+position.y*4.+position.z*3.)+.02*sin(tt*4.7+position.y*9.));transformed.z+=so*vent*.05*sin(tt*1.7+position.x*5.+position.y*3.);');
     s.fragmentShader='varying float vHy;uniform vec3 fl,ec;uniform float br;uniform sampler2D eT;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
     vec3 N_=normal,V_=normalize(vViewPosition),K_=normalize((viewMatrix*vec4(-.62,.60,.50,0.)).xyz),F_=normalize((viewMatrix*vec4(.75,.25,-.6,0.)).xyz);
     vec3 alb=diffuseColor.rgb;float me=metalnessFactor,hl=clamp(dot(N_,K_),0.,1.),wr=clamp(dot(N_,K_)*.5+.5,0.,1.);
-    `+(D.v2?`outgoingLight=outgoingLight*.58+alb*(1.-me*.6)*(vec3(1.18,1.0,.78)*hl*.72+vec3(.34,.42,.56)*wr*.75);`:`outgoingLight=outgoingLight*.62+alb*(1.-me*.75)*(vec3(1.25,1.02,.74)*hl*1.15+vec3(.20,.26,.36)*wr*.55);`)+`
-    float ri=pow(1.-clamp(dot(N_,V_),0.,1.),3.)*smoothstep(-.1,.7,dot(N_,F_));outgoingLight+=(alb*1.6+vec3(.05))*vec3(.62,.82,1.15)*ri*1.5;
+    `+(D.v2?`outgoingLight=outgoingLight*.58+alb*(1.-me*.6)*(vec3(1.18,1.0,.78)*hl*.72+`+(D.prise||D.ch?`mix(vec3(.34,.42,.56),vec3(.52,.43,.37),smoothstep(.06,.34,(alb.r-alb.b)/max(alb.r,.02)))`:`vec3(.34,.42,.56)`)+`*wr*.75);`:`outgoingLight=outgoingLight*.62+alb*(1.-me*.75)*(vec3(1.25,1.02,.74)*hl*1.15+vec3(.20,.26,.36)*wr*.55);`)+`
+    float ri=pow(1.-clamp(dot(N_,V_),0.,1.),3.)*smoothstep(-.1,.7,dot(N_,F_));outgoingLight+=(alb*1.6+vec3(.05))*vec3(.62,.82,1.15)*ri*`+(D.prise?'.45':'1.5')+`;
     float sp=pow(max(0.,dot(N_,normalize(K_+V_))),mix(60.,9.,roughnessFactor));outgoingLight+=mix(vec3(.10),alb*2.2,me)*sp*(1.-roughnessFactor*.72)*vec3(1.3,1.05,.75);
     {float l=dot(outgoingLight,vec3(.3,.55,.15));outgoingLight=mix(vec3(l),outgoingLight,`+(D.v2?'1.16-.44*me':'1.16')+`);`+(D.v2?'outgoingLight*=mix(vec3(1.),vec3(.96,.82,.80),me);':'')+`outgoingLight*=mix(`+(D.v2?'.86,1.08':'.62,1.18')+`,smoothstep(.0,.42,l));}
     /* peinture : clair en haut, sombre et froid en bas ; arêtes éclaircies, creux assombris */
     float hg=smoothstep(.02,1.05,vHy);`+(D.v2?`outgoingLight*=mix(vec3(.60,.63,.74),vec3(1.12,1.07,1.0),hg);`:`outgoingLight*=mix(vec3(.40,.44,.56),vec3(1.10,1.05,.98),hg);
     vec3 dx_=dFdx(normalize(vNormal)),dy_=dFdy(normalize(vNormal));float px=max(length(dFdx(vViewPosition)),1e-5),cv=clamp((dx_.x+dy_.y)/px*.035,-1.,1.);outgoingLight+=(alb*1.5+outgoingLight*.5)*max(cv,0.)*.75*mix(.5,1.,hg);outgoingLight*=1.-.45*max(-cv,0.);`)+`
+    `+(D.prise?`{float l=dot(outgoingLight,vec3(.3,.55,.15)),w_=smoothstep(.55,.85,(alb.r-alb.b)/max(alb.r,.02));outgoingLight=mix(vec3(l),outgoingLight,mix(.86,.76,w_))*mix(vec3(1.28,1.26,1.24),vec3(.58,.545,.56),w_);}`:``)+`
     outgoingLight+=fl;float e_=smoothstep(.16,.95,texture2D(eT,vMapUv).r);e_*=e_;`+(D.v2?`outgoingLight*=1.-.8*e_;outgoingLight+=(ec*e_+vec3(.06)*e_*e_*e_)*1.7*br;`:`outgoingLight+=(ec*e_+vec3(.35)*e_*e_*e_)*2.1*br;`)+`
 #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'dieu'+id;
   const M=new THREE.SkinnedMesh(D.g,m),N={},T={},R={},par={},bones=D.os.map(([n,pa,h,t])=>{const b=new THREE.Bone();N[n]=b;T[n]=h;par[n]=pa;R[n]=new THREE.Vector3(t[0]-h[0],t[1]-h[1],t[2]-h[2]).normalize();const o=pa?T[pa]:[0,0,0];b.position.set(h[0]-o[0],h[1]-o[1],h[2]-o[2]);(pa?N[pa]:M).add(b);return b});
   M.updateMatrixWorld(true);M.bind(new THREE.Skeleton(bones));M.castShadow=M.receiveShadow=true;M.frustumCulled=false;
-  const a3=n=>R[n].toArray(),base={U:a3('bras.D'),F:a3('avantbras.D'),W:a3('arme'),u:a3('bras.G'),f:a3('avantbras.G'),w2:N.arme2?a3('arme2'):[0,0,1],lean:.05,twist:0,roll:0,head:0,yaw:0,bas:.03,hy:0,hr:0,ht:0,px:0,pz:0,g:[.03,.05],d:[-.03,-.05]};
+  const a3=n=>R[n].toArray(),base={U:a3('bras.D'),F:a3('avantbras.D'),W:a3('arme'),u:a3('bras.G'),f:a3('avantbras.G'),w2:N.arme2?a3('arme2'):[0,0,1],lean:.05,twist:0,roll:0,head:0,yaw:0,bas:.03,hy:0,hr:0,ht:0,px:0,pz:0,g:[.03,.05],d:[-.03,-.05],m:[-.8,-.7,.6],p:0,q:0,s:1.3,sol:0,dx:0,ec:.6,po:0};
   const PO={};for(const k in POSES[id])PO[k]={...base,...POSES[id][k]};Object.assign(base,PO.repos||{});PO.repos=base;for(const k in PO)if(k!=='repos'&&k!=='repos2')for(const n of['hr','ht','roll'])if(!(n in(POSES[id][k]||{})))PO[k][n]=0;
   const cur=JSON.parse(JSON.stringify(base)),st={ph:Math.random()*6,yaw:0,sg:1,amp:0,temps:Math.random()*15,br:1},W={},Q=()=>new THREE.Quaternion(),E=new THREE.Euler(),A=new THREE.Vector3(),q1=Q();for(const n in N)W[n]=Q();
   const eul=(n,x,y,z)=>{q1.setFromEuler(E.set(x,y,z,'YXZ'));N[n].quaternion.copy(q1);W[n].copy(par[n]?W[par[n]]:q1.set(0,0,0,1)).multiply(N[n].quaternion)};
@@ -98,8 +115,10 @@ function modele(id){const D=donnees(id),K=DIEUX[id],U={fl:{value:C3(0)},br:{valu
   const hancheEn=n=>vH.set(T['cuisse.'+n][0]-T.bassin[0],T['cuisse.'+n][1]-T.bassin[1],T['cuisse.'+n][2]-T.bassin[2]).applyQuaternion(W.bassin).add(N.bassin.position);
   const pose=(n,x,y,z,ye,pi)=>{const k=n==='G'?1:-1;hancheEn(n);vA.set(x,y,z).sub(vH);const d=clamp(vA.length(),.25*(L1+L2),(L1+L2)*.998);vA.normalize();qY.setFromAxisAngle(vC.set(0,1,0),ye);vP.set(k*.16,.0,1).applyQuaternion(qY);vP.addScaledVector(vA,-vP.dot(vA)).normalize();const c=clamp((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1),s_=Math.sqrt(1-c*c);vB.copy(vA).multiplyScalar(c).addScaledVector(vP,s_).normalize();const kx=vB.x*L1,ky=vB.y*L1,kz=vB.z*L1;vP.set(vA.x*d-kx,vA.y*d-ky,vA.z*d-kz).normalize();os2('cuisse.'+n,vB,qY);os2('tibia.'+n,vP,qY);qF.setFromEuler(E.set(pi,ye,0,'YXZ'));N['pied.'+n].quaternion.copy(W['tibia.'+n]).invert().multiply(qF)};
   const leg=Math.max(.7,T['cuisse.G'][1]-T['pied.G'][1]),gl=K.glisse||id==='foyer',cyc=gl?2.7:3.1;
-  const vit={};for(const k in cur)vit[k]=typeof cur[k]==='number'?0:cur[k].map(()=>0);const L_={lx:0,lz:0,ly:0,vx:0,vz:0,vy:0,fa:null,vr:0,ac:0,fw:0,rx:0,rz:0,rvx:0,rvz:0,pas:0},MM=new THREE.Matrix4(),pa=new THREE.Vector3(),pb=new THREE.Vector3(),LG={colosse:1.38,reine:1.12,moissons:1.05,chemins:1.32,foyer:1.0,couchant:.80}[id];let lames=null;
+  const vit={};for(const k in cur)vit[k]=typeof cur[k]==='number'?0:cur[k].map(()=>0);const L_={lx:0,lz:0,ly:0,vx:0,vz:0,vy:0,fa:null,vr:0,ac:0,fw:0,rx:0,rz:0,rvx:0,rvz:0,pas:0,tr:0},MM=new THREE.Matrix4(),pa=new THREE.Vector3(),pb=new THREE.Vector3(),LG={colosse:1.12,reine:1.12,moissons:1.05,chemins:1.32,foyer:1.0,couchant:.80}[id];let lames=null;
   const res=(x,v,t,k,z,h)=>{v+=((t-x)*k-v*2*z*Math.sqrt(k))*h;return[x+v*h,v]};
+  const PRI=D.prise,V3=()=>new THREE.Vector3(),pW=V3(),fD=V3(),dM=V3(),hM=V3(),gM=V3(),gD=V3(),gP=V3(),sD=V3(),sG=V3(),sH=V3(),eL=V3(),qM=Q(),qV=Q(),qH=Q(),PG_=N.arme.position.clone(),MA={};
+  if(PRI)for(const n of['D','G']){const h=R['main.'+n].clone(),g=new THREE.Vector3(0,0,-1),pg=PG_.clone();h.addScaledVector(g,-h.dot(g)).normalize();if(n==='G')pg.x=-pg.x;MA[n]={qB:Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(h,g,new THREE.Vector3().crossVectors(h,g))).invert(),pg,a1:N['avantbras.'+n].position.length(),a2:N['main.'+n].position.length(),co:[n==='D'?-.62:.62,-.75,-.30],r:Q(),sg:1,vu:0}}
   function anime(o,dt){const s=st,c=calm.matches,h=o.gT;s.temps+=dt;
     const v=hyp(o.vx,o.vz),sf=Math.sin(o.face),cf=Math.cos(o.face),fw=o.vx*sf+o.vz*cf,sd=o.vx*cf-o.vz*sf,mv_=Math.min(1,v/Math.max(1,cfg.speed)),long=o.geste==='glas'||o.geste==='juge2'||o.geste==='tourne2'?.62:.40;
     /* état -> posture, raideur du ressort, amortissement (moins de 1 : l'arme dépasse puis revient) */
@@ -121,26 +140,50 @@ function modele(id){const D=donnees(id),K=DIEUX[id],U={fl:{value:C3(0)},br:{valu
     eul('tete',cur.head+cf_*.4-br*.014-inA*.5-a*.03*Math.cos(ph*2),cur.yaw+b2*.05*(1-a),cur.ht+(c?0:Math.sin(s.temps*.6)*.035)*(1-a)+(o.stun>0&&!c?Math.sin(s.temps*5)*.2:0)+cl_*.3);if(N.lame1)rayons(o,dt);eul('aureole',br*.016-inA*.2,0,id==='chemins'&&!c?Math.sin(s.temps*.5)*.12:sn*.03*a);
     for(const n of['clavicule.D','clavicule.G']){N[n].quaternion.identity();W[n].copy(W.torse)}
     const bz=sn*.34*a*(nom==='marche'?1:.12),u=cur.u.slice(),f=cur.f.slice(),U_=cur.U.slice(),F=cur.F.slice();u[2]-=bz*2;f[2]-=bz*1.3;f[1]+=Math.abs(bz)*.5;U_[2]+=bz*.6;F[2]+=bz*.5;U_[1]+=br*.018;u[1]+=br*.018;u[0]+=.10*a;f[0]+=b2*.04*(1-a);
-    ori('bras.D',U_);ori('avantbras.D',F);ori('main.D',cur.W,R.arme);N.arme.quaternion.identity();ori('bras.G',u);ori('avantbras.G',f);if(N.arme2){ori('main.G',cur.w2,R.arme2);N.arme2.quaternion.identity()}else ori('main.G',f);
+    if(PRI)masse(dt,u,f,o.dead);else{ori('bras.D',U_);ori('avantbras.D',F);ori('main.D',cur.W,R.arme);N.arme.quaternion.identity();ori('bras.G',u);ori('avantbras.G',f)}if(PRI);else if(N.arme2){ori('main.G',cur.w2,R.arme2);N.arme2.quaternion.identity()}else ori('main.G',f);
     /* appuis : au repos chaque pied tient sa place ; en course il recule posé au sol, puis revient levé */
     const pas=(p,A)=>{p=((p+Math.PI/2)%TAU+TAU)%TAU;const t=p/Math.PI;return t<1?[-A*Math.cos(Math.PI*t),Math.sin(Math.PI*t),t]:[A*(3-2*t),0,t]},sY=Math.sin(s.yaw),cY=Math.cos(s.yaw),FT={};let trop=0;const vole=o.saut?1:0,mort=o.dead?1:0;
     for(const[n,g_,c_]of[['G',ph,cur.g],['D',ph+Math.PI,cur.d]]){const k=n==='G'?1:-1,[az,le,t]=pas(g_*1,cyc*.25*leg),r_=T['pied.'+n],x0=r_[0]+c_[0]*leg,z0=r_[2]+c_[1]*leg,x1=r_[0]*.75+az*sY,z1=r_[2]+az*cY,x=x0+(x1-x0)*a,z=z0+(z1-z0)*a,y=r_[1]+le*a*.30*leg+vole*(.42+k*.10)*leg,der=clamp(-(c_[1])*1.6,-.2,.8)*(1-a),pi=a*(t<1?.95*(1-t)*(1-t)-.30*t*t:Math.max(0,(t-1.72)/.28)*.75)+der*.35+vole*.6+mort*.8;FT[n]=[x,y+(der>0?der*.05*leg:0),z,k*(.16+der*.45)*(1-a)+s.yaw*a*.8,pi];hancheEn(n);const hx=x-vH.x,hz=z-vH.z,mx_=(L1+L2)*.985;trop=Math.max(trop,vH.y-y-Math.sqrt(Math.max(.05,mx_*mx_-hx*hx-hz*hz)))}
-    if(trop>0&&!vole){N.bassin.position.y-=trop}
-    for(const n of['G','D'])pose(n,...FT[n]);if(!o.dead){solArme('arme','main.D');if(N.arme2)solArme('arme2','main.G')}const plie=clamp(bas/leg+trop,0,.6);
-    eul('tablier',-cur.lean*.5-L.lz*.9-Math.abs(sn)*.22*a-plie*.35,0,cs*.07*a+L.lx*.6);
+    if(trop>0&&!vole){N.bassin.position.y-=trop}L_.tr=vole?0:Math.max(0,trop);
+    for(const n of['G','D'])pose(n,...FT[n]);if(!o.dead&&!PRI){solArme('arme','main.D');if(N.arme2)solArme('arme2','main.G')}const plie=clamp(bas/leg+trop,0,.6);
+    if(N.traine)eul('traine',o.dead?-1.4*Math.min(1,o.morT/.6):0,clamp(-L.lx*1.2,-.5,.5),0);
+    eul('tablier',PRI&&o.dead?-cur.lean*.25:-cur.lean*.5-L.lz*.9-Math.abs(sn)*.22*a-plie*.35,0,cs*.07*a+L.lx*.6);
     /* mouvements de tout le corps : tour complet, bond du glas, apparition, chute */
     let ty=0,ry=0,rx=0,sy=1,sx=1;if(!o.dead){if(o.geste==='tourne2'&&h<.5){const k=1-Math.pow(1-h/.5,3);ry=k*TAU}else if(o.geste==='balaie'&&h<.42){const k=1-Math.pow(1-h/.42,3);ry=(k-1)*TAU*(h>0?1:0)}if(o.cast&&(o.geste==='leve')&&id!=='chemins'){const k=1-o.cast.t/o.cast.T;ty=Math.sin(Math.min(1,k*1.15)*Math.PI*.62)*.85}else if(o.geste==='glas'&&h<.07)ty=.8*(1-h/.07);if(id==='chemins'&&o.geste==='charge'&&h<.24){const k=h/.24;sy=1+(1-k)*(1-k)*1.1;sx=.35+.65*k}if(o.geste==='glas'&&h>.05&&h<.22){sy=1-.10*Math.sin((h-.05)/.17*Math.PI);sx=1+.06*Math.sin((h-.05)/.17*Math.PI)}}
     else{const k=Math.min(1,o.morT/.75);if(id==='reine'||id==='chemins'){sy=Math.max(.02,1-k*k*.9);sx=1+k*.25;if(o.vis&&o.morT<1&&Math.random()<.8)lum.add(o.x+rn(-.6,.6),rn(.2,2.2)*sy,o.z+rn(-.6,.6),rn(-.6,.6),rn(1.5,4),rn(-.6,.6),rn(.5,1.2),.3,co(K.hx),-1,1)}else{const b=k<.8?k/.8*(k/.8):1-.06*Math.sin((k-.8)/.2*Math.PI);rx=1.42*b;ty={colosse:.62,moissons:.5,foyer:.42,couchant:.40}[id]*b;if(!o.tomb&&k>.78){o.tomb=1;if(o.vis){poussiere(o.x+sf*1.3,o.z+cf*1.3,16,4);shake=Math.max(shake,.22);tone(52,.4,.16,'triangle')}}}}
     M.position.y=ty;M.rotation.set(rx,ry,0);M.scale.set(K.taille*sx,K.taille*sy,K.taille*sx);
     eul_fin(o,dt,h);
     const pr=o.cast?1-o.cast.t/o.cast.T:o.charge>=0?o.charge/.7:h<.3?1.2:0;s.br+=((1+pr*1.2+(c?0:.16*Math.sin(s.temps*2.3)+.08*Math.sin(s.temps*7.1)))*(o.dead?Math.max(.0,1-o.morT):1)-s.br)*(1-Math.exp(-dt*10));U.br.value=s.br;
-    if(o.flash>0){const k=o.flash/.13;U.fl.value.setRGB(.16*k,.07*k,.045*k)}else if(o.stun>0)U.fl.value.setRGB(.08,.05,.01);else if(o.bleed)U.fl.value.setRGB(.03*o.bleed.n,0,0);else if(o.slow>0)U.fl.value.setRGB(0,.03,.03);else U.fl.value.setScalar(0);
+    if(o.flash>0){const k=o.flash/.13;U.fl.value.setRGB(.16*k,.07*k,.045*k)}else if(o.stun>0)U.fl.value.setRGB(.08,.05,.01).multiplyScalar(PRI?.3:1);else if(o.bleed)U.fl.value.setRGB(.03*o.bleed.n,0,0);else if(o.slow>0)U.fl.value.setRGB(0,.03,.03);else U.fl.value.setScalar(0);
     const tp=o.inv>0;if(m.transparent!==tp){m.transparent=tp;m.opacity=tp?.32:1;m.needsUpdate=true}}
   /* disque du Couchant : o.rayons = lames encore accrochées (0 à 5) ; fermé pendant l'éclipse, levé au zénith, éteint en dernier à la mort */
   const LA=[1,1,1,1,1],D_={h:0,f:0};
   function rayons(o,dt){const n=o.rayons??5,k=1-Math.exp(-dt*(o.eclipse>0?14:9)),ferme=o.eclipse>0?1:0;D_.f+=(ferme-D_.f)*k;const haut=o.cast&&o.geste==='zenith'?Math.sin(Math.min(1,(1-o.cast.t/o.cast.T)*1.3)*Math.PI/2)*.55:0;D_.h+=(haut-D_.h)*(1-Math.exp(-dt*(haut?16:22)));
     for(let i=0;i<5;i++){const c=[4,2,1,3,5].indexOf(i+1),v=(n>c?1:0)*(1-D_.f*.8)*(o.dead?clamp(1.9-o.morT*1.6-i*.12,0,1):1);LA[i]+=(v-LA[i])*k;N['lame'+(i+1)].scale.setScalar(Math.max(.001,LA[i]))}
     N.aureole.position.y=T.aureole[1]-T.torse[1]+D_.h;N.aureole.scale.setScalar(1-D_.f*.22)}
+  /* masse du Colosse : la masse suit son arc, chaque main la saisit, et les coudes en découlent */
+  function ouEst(n,v){v.set(0,0,0);for(let k=n;k;k=par[k]){vC.copy(N[k].position);if(par[k])vC.applyQuaternion(W[par[k]]);v.add(vC)}return v}
+  function manche(p,q,ya){qM.setFromAxisAngle(vC.set(0,1,0),ya+q).multiply(q1.setFromAxisAngle(vB.set(1,0,0),-(p+Math.PI/2)));return dM.set(0,0,-1).applyQuaternion(qM)}
+  /* bras n vers le point P du manche : poignet dans l'axe de l'avant-bras autant que possible ; w = part de la prise */
+  function tenir(n,P,w,u,f,dt){const H=MA[n],a1=H.a1,a2=H.a2;ouEst('bras.'+n,sH);hM.copy(P).sub(sH).normalize();gM.copy(dM).multiplyScalar(H.sg);
+    for(let i=0;i<5;i++){let c=hM.dot(dM);vP.copy(hM).addScaledVector(dM,-c);if(vP.lengthSq()<1e-3)vP.set(0,0,1).addScaledVector(dM,-dM.z);vP.normalize();c=clamp(c,-.42,.42);hM.copy(vP).multiplyScalar(Math.sqrt(1-c*c)).addScaledVector(dM,c);
+      vA.copy(gM).addScaledVector(hM,-gM.dot(hM)).normalize();MM.makeBasis(hM,vA,vC.crossVectors(hM,vA));qH.setFromRotationMatrix(MM).multiply(H.qB);
+      pW.copy(H.pg).applyQuaternion(qH);vA.copy(P).sub(pW).sub(sH);const d=clamp(vA.length(),.45,(a1+a2)*.997);vA.normalize();vP.set(...H.co).applyQuaternion(W.torse);vP.addScaledVector(vA,-vP.dot(vA)).normalize();const k=clamp((a1*a1+d*d-a2*a2)/(2*a1*d),-1,1);
+      eL.copy(vA).multiplyScalar(k).addScaledVector(vP,Math.sqrt(1-k*k));fD.copy(vA).multiplyScalar(d).addScaledVector(eL,-a1).normalize();hM.copy(fD)}
+    q1.copy(W.torse).invert();eL.applyQuaternion(q1);fD.applyQuaternion(q1);const mel=(t,v)=>{const l=Math.hypot(...t)||1;return[t[0]/l+(v.x-t[0]/l)*w,t[1]/l+(v.y-t[1]/l)*w,t[2]/l+(v.z-t[2]/l)*w]},U1=mel(u,eL),F1=mel(f,fD);ori('bras.'+n,U1);ori('avantbras.'+n,F1);
+    const fa='avantbras.'+n,ma='main.'+n;qV.copy(W[fa]).invert().multiply(qH);if(w<1){q1.identity();qV.slerp(q1,1-w)}if(!H.vu){H.vu=1;H.r.copy(qV)}else H.r.slerp(qV,1-Math.exp(-dt*30));N[ma].quaternion.copy(H.r);W[ma].copy(W[fa]).multiply(H.r)}
+  function masse(dt,u,f,o_mort){vA.set(0,0,1).applyQuaternion(W.torse);const ya=Math.atan2(vA.x,vA.z);let p=cur.p;ouEst('bras.D',sD);ouEst('bras.G',sG);
+    gD.set(...cur.m).applyAxisAngle(vC.set(0,1,0),ya).add(vA.copy(sD).add(sG).multiplyScalar(.5));vA.copy(gD).sub(sD);const lm=(MA.D.a1+MA.D.a2)*.97+.30,l0=vA.length();if(l0>lm)gD.copy(sD).addScaledVector(vA,lm/l0);
+    const basse=p_=>{manche(p_,cur.q,ya);return gD.y-L_.tr+dM.y*(cur.s-.262)-(.262*Math.abs(Math.cos(p_))+.47*Math.abs(Math.sin(p_)))};
+const auSol=()=>{if(cur.sol<.5&&basse(p)<0&&Math.cos(p)>-.35){let a=p,b=Math.sin(p)<0?-1.95:1.95;for(let i=0;i<10;i++){const m=(a+b)/2;if(basse(m)<0)a=m;else b=m}p=b;return 1}return 0};auSol();
+    manche(p,cur.q,ya);let g=cur.s;if(cur.sol>.01)g+=(clamp((gD.y-L_.tr)/Math.max(.35,-dM.y),.5,2.7)-g)*Math.min(1,cur.sol);
+    MA.D.sg=MA.G.sg=cur.po>.5?-1:1;tenir('D',gD,1,[0,-1,0],[0,-1,0],dt);
+    /* si le bras n'a pas pu aller jusque-là, on repart de la vraie place de la main pour que la tête touche le sol sans s'y enfoncer */
+    if(!o_mort&&cur.sol<.5)for(let i=0;i<2;i++){vH.copy(PG_).applyQuaternion(W['main.D']).add(ouEst('main.D',pW));gD.y=vH.y;gD.x=vH.x;gD.z=vH.z;if(!auSol())break;manche(p,cur.q,ya);tenir('D',gD,1,[0,-1,0],[0,-1,0],dt)}
+    vH.copy(PG_).applyQuaternion(W['main.D']).add(ouEst('main.D',pW));qV.copy(W['main.D']).invert();N.arme.quaternion.copy(qV).multiply(qM);N.arme.position.copy(dM).multiplyScalar(g-1.22).applyQuaternion(qV).add(PG_);gD.copy(vH);
+    /* main gauche : plus près de la droite si le bout du manche est trop loin */
+    const w=clamp(cur.dx,0,1),mx=(MA.G.a1+MA.G.a2)*.97+.30;let e=cur.ec;for(;e>.30;e-=.04){gP.copy(gD).addScaledVector(dM,-e);if(gP.distanceTo(sG)<mx)break}gP.copy(gD).addScaledVector(dM,-e);
+    tenir('G',gP,w,u,f,dt);if(N['doigts.G']){eul('doigts.G',0,0,-1.0*w);eul('bouts.G',0,0,-1.25*w)}}
   /* l'arme ne traverse jamais le sol : si sa pointe descend trop bas, le poignet la relève */
   function solArme(n,ma){vH.set(0,0,0);for(let k=ma;k;k=par[k]){vC.copy(N[k].position);if(par[k])vC.applyQuaternion(W[par[k]]);vH.add(vC)}const lg=LG,mi=id==='colosse'?.30:.07;vA.copy(R[n]).applyQuaternion(W[ma]).normalize();if(vH.y+vA.y*lg>=mi)return;const y=clamp((mi-vH.y)/lg,-.98,.6),h=Math.hypot(vA.x,vA.z);if(h<.02){vA.x=0;vA.z=1}const k=Math.sqrt(1-y*y)/Math.hypot(vA.x,vA.z);vC.copy(R[n]).applyQuaternion(W[ma]).normalize();vB.set(vA.x*k,y,vA.z*k);W[ma].premultiply(q1.setFromUnitVectors(vC,vB));N[ma].quaternion.copy(W[par[ma]]).invert().multiply(W[ma])}
   /* pointe de l'arme dans le monde : dessine la lame de lumière pendant les coups */

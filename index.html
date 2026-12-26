@@ -231,7 +231,7 @@ const enchaine=(o,e)=>{if(e.lie>0&&e.liePar===o){e.lie=0;return 3}return 0};
 /* ================= les cinq dieux =================
    w : temps de préparation ; mv : vitesse pendant la préparation ; g : gestes ; tele : zone annoncée */
 const DIEUX={
-colosse:{pv:1.31,st:[5, 2, 3],nom:'Dieu des serments brisés',court:'Le Colosse',role:'Tank',diff:1,col:'#FFB347',h:3.3,hx:0xffa23a,em:[1,.30,.035],r:.92,idee:'Il attire l’ennemi sur sa cloche, puis la fait sonner.',taille:1.18,
+colosse:{pv:1.31,st:[5, 2, 3],nom:'Dieu des serments brisés',court:'Le Colosse',role:'Tank',diff:1,col:'#FFB347',h:3.3,hx:0xffa23a,em:[1,.30,.035],r:.92,idee:'Il attire l’ennemi sur sa cloche, puis la fait sonner.',taille:1.08,
  s:[{n:'Masse',ic:'masse',cd:1.15,d:'Maintiens pour charger, relâche pour lancer une onde de choc : 5 à 12 dégâts. De tout près, la masse ajoute 3 dégâts.',hold:.7,mv:.5,g:['arme','frappe'],
    go(o,a,x,z,k){tir(o,'onde',a,{v:17,p:6+6*k,w:.7+.5*k,d:5+7*k,kf:k});fxFrappe(o,a,k);o.st.coups++}},
   {n:'Chaîne du serment',ic:'chaine',cd:10,w:.25,mv:.4,d:'Attrape un ennemi et le ramène vers toi : 2 dégâts. Ton prochain coup lourd lui en fait 3 de plus.',g:['lance','lance'],tele:{t:'rect',l:11,w:.4},
